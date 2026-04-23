@@ -4,20 +4,22 @@ Style,Cinematic,"highly cinematic, blockbuster commercial style"
 Style,3D Animation,high-quality 3D CGI animation
 Style,Minimalist,"clean, modern, minimalist studio lighting"
 Style,Stop Motion,stop motion animation style
-Background,Beautiful Scenery,natural landscape with beautiful scenery
-Background,Modern Interior,luxurious modern interior
-Background,Urban City,bustling urban city street
-Background,Clean White,clean studio white background
+Background,Minimalist Podium,"minimalist product podium with soft shadows and elegant studio lighting"
+Background,Premium Interior,"luxurious modern interior with high-end furniture and soft morning sunlight"
+Background,Urban Lifestyle,"vibrant urban city street with blurred bokeh lights and neon signs"
+Background,Natural & Eco,"lush natural landscape with soft sunlight filtered through leaves"
+Background,Color Blocking,solid vibrant color background with sharp artistic shadows
+Background,Modern Industrial,modern clean industrial loft with concrete walls and large windows
 Model,นางแบบ (หญิง),beautiful female
 Model,นายแบบ (ชาย),handsome male
 Model,ตัวละครของฉัน,custom character from reference
-Tone,ปกติ (Professional),neutral and professional
-Tone,ดุดัน/น่าค้นหา (Dramatic),dramatic and moody
-Tone,สนุกสนาน/ร่าเริง (Energetic),"bright, energetic, and joyful"
-Tone,หรูหรา (Elegant),"soft, calm, and elegant"
-Camera,Dynamic,"dynamic tracking shot, varied angles"
-Camera,Close-up,"extreme close-up, macro shot capturing details"
-Camera,Wide Shot,"epic wide establishing shot"
-Camera,Panning,smooth slow panning shot
-Camera,Drone / Aerial,aerial drone shot looking down
+Tone,Professional,"professional, trustworthy, and clean corporate style"
+Tone,Luxury & Elegant,"luxurious, elegant, and sophisticated high-end aesthetic"
+Tone,Vibrant & Youthful,"vibrant, energetic, and youthful lifestyle vibe"
+Tone,Dramatic & Bold,"moody, dramatic, and cinematic with high contrast lighting"
+Camera,Dynamic Tracking,"dynamic tracking shot focusing on the product, high commercial energy"
+Camera,Macro Detail,"extreme close-up macro shot capturing product texture and fine details"
+Camera,Elegant Slow Pan,"smooth slow-motion panning across the product, elegant reveal"
+Camera,Authentic Handheld,"cinematic handheld movement, authentic lifestyle look"
+Camera,Hero Low-Angle,hero low-angle shot making the product look grand and powerful
 Technical,High Quality,"8k resolution, masterpiece commercial quality"

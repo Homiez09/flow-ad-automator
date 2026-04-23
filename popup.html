@@ -27,15 +27,17 @@
       </div>
 
       <div class="form-group">
-        <label for="background">ฉากหลัง (Background)</label>
+        <label for="background">ฉากหลังสำหรับโฆษณา (Ad Background)</label>
         <select id="background">
-          <option value="natural landscape with beautiful scenery">ทิวทัศน์ธรรมชาติ (Beautiful Scenery)</option>
-          <option value="luxurious modern interior">ภายในห้องหรูหรา (Modern Interior)</option>
-          <option value="bustling urban city street">ท้องถนนในเมือง (Urban City)</option>
-          <option value="clean studio white background">สตูดิโอสีขาวสะอาด (Clean White)</option>
-          <option value="other">ระบุเอง (Other...)</option>
+          <option value="minimalist product podium with soft shadows and elegant studio lighting">Minimalist Podium (หรูหรา เรียบง่าย เน้นสินค้า)</option>
+          <option value="luxurious modern interior with high-end furniture and soft morning sunlight">Premium Interior (ภายในอาคารที่หรูหรา)</option>
+          <option value="vibrant urban city street with blurred bokeh lights and neon signs">Urban Lifestyle (ถนนในเมือง แสงสีสดใส)</option>
+          <option value="lush natural landscape with soft sunlight filtered through leaves">Natural & Eco (ทิวทัศน์ธรรมชาติ สดชื่น)</option>
+          <option value="solid vibrant color background with sharp artistic shadows">Color Blocking (พื้นหลังสีสด กราฟิกทันสมัย)</option>
+          <option value="modern clean industrial loft with concrete walls and large windows">Modern Industrial (ลอฟท์เท่ๆ สไตล์อินดัสเทรียล)</option>
+          <option value="other">ระบุฉากหลังเอง (Custom Ad Background...)</option>
         </select>
-        <input type="text" id="customBackground" placeholder="ระบุฉากหลังที่คุณต้องการ..." style="display: none; margin-top: 8px;">
+        <input type="text" id="customBackground" placeholder="เช่น ชายหาดตอนพระอาทิตย์ตก, ร้านกาแฟสไตล์วินเทจ..." style="display: none; margin-top: 8px;">
       </div>
 
       <div class="form-row">
@@ -48,38 +50,38 @@
           </select>
         </div>
         <div class="form-group half">
-          <label for="voice">อารมณ์/โทนของภาพ</label>
+          <label for="voice">อารมณ์/โทนของภาพ (Mood & Tone)</label>
           <select id="voice">
-            <option value="neutral and professional">ปกติ (Professional)</option>
-            <option value="dramatic and moody">ดุดัน/น่าค้นหา (Dramatic)</option>
-            <option value="bright, energetic, and joyful">สนุกสนาน/ร่าเริง (Energetic)</option>
-            <option value="soft, calm, and elegant">นุ่มนวล/หรูหรา (Elegant)</option>
+            <option value="professional, trustworthy, and clean corporate style">Professional (เน้นความน่าเชื่อถือ/สะอาด)</option>
+            <option value="luxurious, elegant, and sophisticated high-end aesthetic">Luxury & Elegant (เน้นความหรูหรา/พรีเมียม)</option>
+            <option value="vibrant, energetic, and youthful lifestyle vibe">Vibrant & Youthful (เน้นความสดใส/วัยรุ่น)</option>
+            <option value="moody, dramatic, and cinematic with high contrast lighting">Dramatic & Bold (เน้นความดุดัน/คอนทราสต์สูง)</option>
           </select>
         </div>
       </div>
 
       <div class="form-row">
         <div class="form-group half">
-          <label for="aspectRatio">สัดส่วนภาพ (สำหรับวิดีโอ)</label>
+          <label for="aspectRatio">สัดส่วนภาพ (Aspect Ratio)</label>
           <select id="aspectRatio">
-            <option value="portrait">9:16 (แนวตั้ง)</option>
-            <option value="landscape">16:9 (แนวนอน)</option>
+            <option value="portrait">9:16 (Vertical Ad - TikTok/Reels)</option>
+            <option value="landscape">16:9 (Horizontal Ad - YouTube/TV)</option>
           </select>
         </div>
         <div class="form-group half">
-          <label for="numClips">จำนวนคลิป (สำหรับวิดีโอ)</label>
+          <label for="numClips">จำนวนคลิป (Num of Clips)</label>
           <input type="number" id="numClips" value="1" min="1" max="4">
         </div>
       </div>
 
       <div class="form-group">
-        <label for="cameraAngle">มุมกล้องและการเคลื่อนไหว (Camera)</label>
+        <label for="cameraAngle">มุมกล้องสำหรับโฆษณา (Camera Work)</label>
         <select id="cameraAngle">
-          <option value="dynamic tracking shot, varied angles">Dynamic (เคลื่อนไหวอิสระ/หลากหลาย)</option>
-          <option value="extreme close-up, macro shot capturing details">Close-up (ซูมเจาะรายละเอียด)</option>
-          <option value="epic wide establishing shot">Wide Shot (มุมกว้าง/เห็นบรรยากาศ)</option>
-          <option value="smooth slow panning shot">Panning (แพนกล้องช้าๆ)</option>
-          <option value="aerial drone shot looking down">Drone / Aerial (มุมสูงจากโดรน)</option>
+          <option value="dynamic tracking shot focusing on the product, high commercial energy">Dynamic Tracking (กล้องเคลื่อนตามสินค้า/มีพลัง)</option>
+          <option value="extreme close-up macro shot capturing product texture and fine details">Macro Detail (ซูมเจาะเนื้อสัมผัส/รายละเอียดสินค้า)</option>
+          <option value="smooth slow-motion panning across the product, elegant reveal">Elegant Slow Pan (แพนกล้องช้าๆ เปิดตัวอย่างหรูหรา)</option>
+          <option value="cinematic handheld movement, authentic lifestyle look">Authentic Handheld (เคลื่อนไหวเหมือนถือด้วยมือ/สมจริง)</option>
+          <option value="hero low-angle shot making the product look grand and powerful">Hero Low-Angle (มุมเงย ทำให้สินค้าดูยิ่งใหญ่)</option>
         </select>
       </div>
 
