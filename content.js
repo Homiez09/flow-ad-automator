@@ -202,39 +202,42 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
              if (firstTile) {
                  const tileText = firstTile.textContent || "";
                  
-                 // เช็คว่ามี % ไหม (จาก HTML: <div class="sc-55ebc859-7 kAxcVK">53%</div>)
+                 // 1. เช็คว่ามี % ไหม (ถ้ามีแปลว่ากำลังโหลด)
                  if (tileText.match(/\d+%/)) {
                       console.log('พบตัวเลข % แสดงว่ายังโหลดไม่เสร็จ...');
                       attempts++;
                       continue;
                  }
                  
-                 // เช็คว่าล้มเหลวไหม
+                 // 2. เช็คว่าล้มเหลวไหม
                  if (tileText.includes('ล้มเหลว')) {
                       console.error('การสร้างภาพล้มเหลว');
                       alert('การสร้างภาพล้มเหลว กรุณาลองใหม่อีกครั้ง');
                       return false;
                  }
 
-                 // ถ้ารูปโหลดเสร็จแล้ว
-                 console.log('รูปภาพแรกโหลดเสร็จแล้ว! เตรียมกดปุ่ม 3 จุด');
+                 // 3. ตรวจสอบว่ามีเมนู 3 จุดโผล่มาหรือยัง (ตัวบ่งบอกว่าเสร็จจริง)
+                 // จาก HTML คือ .sc-1046f06c-0 zTnBp และข้างในมี .sc-1046f06c-2 ddFjiJ
+                 const menuWrapper = firstTile.querySelector('.sc-1046f06c-0');
+                 const threeDotsBtn = menuWrapper ? (menuWrapper.querySelector('.sc-1046f06c-2') || menuWrapper.lastElementChild) : null;
+
+                 if (!threeDotsBtn || !menuWrapper) {
+                      console.log('รูปอาจจะขึ้นแล้ว แต่ปุ่มเมนู 3 จุดยังไม่มา กำลังรอต่อไป...');
+                      attempts++;
+                      continue;
+                 }
+
+                 // ถ้ารูปโหลดเสร็จแล้ว และมีปุ่ม 3 จุดแล้ว
+                 console.log('รูปภาพแรกโหลดเสร็จสมบูรณ์! เตรียมกดปุ่ม 3 จุด');
                  
-                 // จำลอง Hover เพื่อให้ปุ่มโผล่
+                 // จำลอง Hover เพื่อให้ปุ่มโผล่ (กันเหนียว)
                  firstTile.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, cancelable: true, view: window }));
                  firstTile.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
-                 firstTile.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, cancelable: true, view: window }));
                  await delay(800);
 
-                 // หาจุด 3 จุด (จากโค้ดคือ .sc-1046f06c-2 ddFjiJ ที่อยู่ข้างใน .sc-1046f06c-0 zTnBp)
-                 // ให้หา div กว้างๆ ก่อน
-                 const menuWrapper = firstTile.querySelector('.sc-1046f06c-0');
-                 if (menuWrapper) {
-                     // ดึงตัวที่ครอบปุ่ม 3 จุด 
-                     const threeDotsBtn = menuWrapper.querySelector('.sc-1046f06c-2') || menuWrapper.lastElementChild;
-                     if (threeDotsBtn) {
-                         generatedImageContainer = threeDotsBtn;
-                         break;
-                     }
+                 if (threeDotsBtn) {
+                     generatedImageContainer = threeDotsBtn;
+                     break;
                  }
              }
         }
