@@ -177,57 +177,73 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
     await pressEnter(editor);
 
     // ==== PHASE 2: WAIT & ANIMATE ====
-    console.log('--- PHASE 2: รอรูปสร้างเสร็จ (รัวๆ) ---');
+    console.log('--- PHASE 2: รอรูปสร้างเสร็จ (รัวๆ ผ่าน Virtuoso List) ---');
     
     let generatedImageTile = null;
     let attempts = 0;
-    const MAX_ATTEMPTS = 180; // รอสูงสุด 180 * 1วิ = 3 นาที
+    const MAX_ATTEMPTS = 300; // รอสูงสุด 5 นาที
 
     while (!generatedImageTile && attempts < MAX_ATTEMPTS) {
         await delay(1000); 
         
-        // ค้นหา Tile ทั้งหมดในหน้าเว็บ
-        const allTiles = document.querySelectorAll('div[data-tile-id]');
-        if (allTiles.length > 0) {
-             // สนใจเฉพาะ Tile ล่าสุด (มักจะเป็นอันที่เพิ่งสั่งสร้าง)
-             const latestTile = allTiles[allTiles.length - 1];
-             const tileText = latestTile.innerText || latestTile.textContent || "";
+        // 1. เข้าถึงรายการหลัก
+        const virtuosoList = document.querySelector('div[data-testid="virtuoso-item-list"]');
+        if (!virtuosoList) {
+             console.log('ยังไม่พบ virtuoso-item-list...');
+             attempts++;
+             continue;
+        }
+
+        // 2. หาก้อนล่าสุด (แถวสุดท้ายที่เพิ่มเข้ามา)
+        const allRows = virtuosoList.querySelectorAll('div[data-index]');
+        if (allRows.length > 0) {
+             const latestRow = allRows[allRows.length - 1];
              
-             // 1. ตรวจสอบว่ามีตัวเลข % อยู่ในส่วนไหนก็ได้ของ Tile ไหม
-             const percentMatch = tileText.match(/(\d+)\s*%/);
-             if (percentMatch) {
-                  const progress = percentMatch[0];
-                  console.log(`ตรวจสอบสถานะ: พบเปอร์เซ็นต์ ${progress} ใน Tile`);
-                  chrome.runtime.sendMessage({ action: 'updateStatus', message: `กำลังประมวลผล: ${progress}` });
-                  attempts++;
-                  continue;
+             // 3. เจาะเข้าไปในชั้นห่อหุ้มก่อนถึงการ์ด (div ที่มี style กำหนดขนาด)
+             // และหา tile ที่มี data-tile-id
+             const tileWrappers = latestRow.querySelectorAll('div[style*="height"]');
+             let targetTile = null;
+             
+             for (let wrapper of tileWrappers) {
+                 const tile = wrapper.querySelector('div[data-tile-id]');
+                 if (tile) {
+                     targetTile = tile;
+                     break; // โฟกัสใบแรกในแถวใหม่
+                 }
              }
 
-             // 2. เช็คว่ามีคำที่บ่งบอกว่ากำลังโหลด/เตรียมการอยู่ไหม
-             if (tileText.includes('กำลังสร้าง') || tileText.includes('Generating') || latestTile.querySelector('.sc-55ebc859-0')) {
-                  console.log('ตรวจสอบสถานะ: ระบบกำลังเตรียมการสร้าง...');
-                  chrome.runtime.sendMessage({ action: 'updateStatus', message: `ระบบกำลังเตรียมการสร้างรูปภาพ...` });
-                  attempts++;
-                  continue;
-             }
+             if (targetTile) {
+                 const tileText = targetTile.innerText || targetTile.textContent || "";
+                 
+                 // 4. ตรวจสอบเปอร์เซ็นต์โหลด
+                 const percentMatch = tileText.match(/(\d+)\s*%/);
+                 if (percentMatch) {
+                      const progress = percentMatch[0];
+                      console.log(`กำลังสร้าง... ${progress}`);
+                      chrome.runtime.sendMessage({ action: 'updateStatus', message: `กำลังสร้างรูปภาพ: ${progress}` });
+                      attempts++;
+                      continue;
+                 }
 
-             // 3. ตรวจสอบสถานะ "เสร็จสมบูรณ์" 
-             // เงื่อนไข: ต้องมีรูปภาพ (img) และต้องมี Wrapper ของเมนู (.sc-1046f06c-0)
-             const hasImage = latestTile.querySelector('img');
-             const menuWrapper = latestTile.querySelector('.sc-1046f06c-0');
-             
-             if (hasImage && menuWrapper) {
-                  console.log('ตรวจสอบสถานะ: ไม่พบ %, พบรูปภาพ และพบเมนู -> เสร็จ 100%');
-                  chrome.runtime.sendMessage({ action: 'updateStatus', message: `สร้างรูปภาพเสร็จแล้ว! กำลังเข้าสู่ขั้นตอนถัดไป...` });
-                  generatedImageTile = latestTile;
-                  break;
-             } else {
-                  console.log('ตรวจสอบสถานะ: เปอร์เซ็นต์หายแล้วแต่รูปหรือเมนูยังไม่มา... รอจังหวะ Render');
-                  attempts++;
-                  continue;
+                 // 5. เช็คสถานะล้มเหลว
+                 if (tileText.includes('ล้มเหลว')) {
+                      chrome.runtime.sendMessage({ action: 'updateStatus', message: `การสร้างภาพล้มเหลว!` });
+                      return false;
+                 }
+
+                 // 6. ตรวจสอบว่าเสร็จจริง (รูปขึ้น และมีปุ่มเมนู)
+                 const img = targetTile.querySelector('img');
+                 const menuWrapper = targetTile.querySelector('.sc-1046f06c-0');
+                 
+                 if (img && menuWrapper) {
+                      console.log('พบรูปภาพและเมนูแล้ว! (เสร็จ 100%)');
+                      chrome.runtime.sendMessage({ action: 'updateStatus', message: `รูปภาพพร้อมแล้ว! กำลังเตรียมทำภาพเคลื่อนไหว...` });
+                      generatedImageTile = targetTile;
+                      break;
+                 } else {
+                      console.log('ตรวจสอบสถานะ: รอรูปภาพหรือปุ่มเมนู Render...');
+                 }
              }
-        } else {
-             console.log('ยังไม่พบ Tile ใดๆ ในหน้าเว็บ...');
         }
         attempts++;
     }
