@@ -185,27 +185,24 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
     const MAX_ATTEMPTS = 200; // รอสูงสุด (200 * 3วิ) = 10 นาที
 
     while (!isGenerationComplete && attempts < MAX_ATTEMPTS) {
-        console.log(`[Fetch] รอบที่ ${attempts + 1}: กำลังตรวจสอบข้อมูลล่าสุด...`);
+        console.log(`[Fetch] รอบที่ ${attempts + 1}: กำลังตรวจสอบข้อมูลล่าสุดที่ "บนสุด" (Index 0)...`);
         
         const virtuosoList = document.querySelector('div[data-testid="virtuoso-item-list"]');
         let latestTile = null;
 
         if (virtuosoList) {
-            // หาแถวทั้งหมด (rows) และเลือกแถวที่มี data-index สูงสุด
-            const rows = Array.from(virtuosoList.querySelectorAll(':scope > div[data-index]'));
-            if (rows.length > 0) {
-                // เรียงลำดับตาม index เพื่อหาอันล่าสุดจริงๆ
-                rows.sort((a, b) => parseInt(a.getAttribute('data-index')) - parseInt(b.getAttribute('data-index')));
-                const latestRow = rows[rows.length - 1];
-                const rowIndex = latestRow.getAttribute('data-index');
-                
-                // หา Tile ทั้งหมดในแถวล่าสุดนี้
-                const tilesInRow = latestRow.querySelectorAll('div[data-tile-id]');
+            // ตามที่คุณแจ้ง: ตัวล่าสุดอยู่บนสุด ดังนั้นต้องดูที่ data-index="0"
+            const topRow = virtuosoList.querySelector(':scope > div[data-index="0"]');
+            if (topRow) {
+                // หา Tile ทั้งหมดในแถวบนสุดนี้
+                const tilesInRow = topRow.querySelectorAll('div[data-tile-id]');
                 if (tilesInRow.length > 0) {
-                    // เลือก Tile ใบสุดท้ายของแถวล่าสุด (ล่าสุดของล่าสุด)
-                    latestTile = tilesInRow[tilesInRow.length - 1];
-                    console.log(`[Debug] ตรวจสอบแถวที่: ${rowIndex}, จำนวน Tile ในแถวนี้: ${tilesInRow.length}`);
+                    // เลือก Tile ใบแรกของแถวบนสุด (ตัวที่เพิ่งเจนใหม่ล่าสุด)
+                    latestTile = tilesInRow[0];
+                    console.log(`[Debug] ตรวจพบข้อมูลในแถว Index 0 (บนสุด) เรียบร้อย มีจำนวน Tile ในแถวนี้: ${tilesInRow.length}`);
                 }
+            } else {
+                console.log('[Debug] ยังไม่พบแถว data-index="0" กำลังรอให้ระบบ Prepend ข้อมูลใหม่...');
             }
         }
         
@@ -213,7 +210,7 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
              const tileId = latestTile.getAttribute('data-tile-id');
              const tileText = latestTile.innerText || latestTile.textContent || "";
              
-             console.log(`[Debug Fetch] กำลังติดตาม Tile ID: ${tileId}`);
+             console.log(`[Debug Fetch] กำลังติดตาม Tile ID ล่าสุด (บนสุด): ${tileId}`);
              
              // ตรวจสอบเปอร์เซ็นต์
              const percentMatch = tileText.match(/(\d+)\s*%/);
@@ -240,7 +237,7 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
                   }
              }
         } else {
-             console.log('[Status] ไม่พบรายการใหม่ใน virtuoso-item-list...');
+             console.log('[Status] ยังไม่พบรายการใหม่ที่ Index 0...');
         }
 
         attempts++;
