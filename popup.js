@@ -37,9 +37,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (userScript === '') {
       const adSlogans = [
         `สัมผัสประสบการณ์ใหม่กับ ${productName} ที่คุณต้องหลงรัก`,
-        `${productName} ตัวช่วยที่ตอบโจทย์ทุกไลฟ์สไตล์ของคุณ`,
+        `${productName} เคล็ดลับความดูดีที่ส่งตรงถึงมือคุณ`,
         `ยกระดับความมั่นใจในแบบที่เป็นคุณด้วย ${productName}`,
-        `ความลับของความดูดีที่ใครๆ ก็ทัก... ต้อง ${productName}`
+        `ความลับของความสวยที่ใครๆ ก็ทัก... ต้อง ${productName}`,
+        `เปลี่ยนวันธรรมดาให้พิเศษกว่าเดิมด้วย ${productName}`
       ];
       userScript = adSlogans[Math.floor(Math.random() * adSlogans.length)];
       console.log('Auto-generated Thai Script:', userScript);
