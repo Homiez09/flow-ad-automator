@@ -1,8 +1,8 @@
-﻿Category,Label (Thai),Prompt Mapping (English)
+﻿Category,Label (Thai/English),Prompt Mapping (English)
 Style,Photorealistic,ultra-realistic lifelike photography
 Style,Cinematic,"highly cinematic, blockbuster commercial style"
 Style,3D Animation,high-quality 3D CGI animation
-Style,Minimalist,"clean, modern, minimalist studio lighting"
+Style,Minimalist Studio,"clean, modern, minimalist studio lighting"
 Style,Stop Motion,stop motion animation style
 Background,Minimalist Podium,"minimalist product podium with soft shadows and elegant studio lighting"
 Background,Premium Interior,"luxurious modern interior with high-end furniture and soft morning sunlight"
@@ -10,15 +10,16 @@ Background,Urban Lifestyle,"vibrant urban city street with blurred bokeh lights 
 Background,Natural & Eco,"lush natural landscape with soft sunlight filtered through leaves"
 Background,Color Blocking,solid vibrant color background with sharp artistic shadows
 Background,Modern Industrial,modern clean industrial loft with concrete walls and large windows
-Model,นางแบบ (หญิง),beautiful female
-Model,นายแบบ (ชาย),handsome male
-Model,ตัวละครของฉัน,custom character from reference
-Action,ถือโชว์สินค้า,"holding and showing the product towards the camera with a confident smile"
-Action,กำลังใช้งานสินค้า,interacting and using the product naturally in daily life
-Action,สบตาผู้ชม,"smiling warmly and making eye contact with the camera while holding the product"
+Model,Female Model,beautiful female
+Model,Male Model,handsome male
+Model,Custom Character,custom character from reference
+Action,Presenting,"holding and showing the product towards the camera with a confident smile"
+Action,Using Product,interacting and using the product naturally in daily life
+Action,Eye Contact,"smiling warmly and making eye contact with the camera while holding the product"
 Tone,Professional,"professional, trustworthy, and clean corporate style"
 Tone,Luxury,"luxurious, elegant, and sophisticated high-end aesthetic"
 Tone,Vibrant,"vibrant, energetic, and youthful lifestyle vibe"
+Tone,Dramatic,"moody, dramatic, and cinematic with high contrast lighting"
 Camera,Dynamic,"dynamic tracking shot focusing on the product, cinematic energy"
 Camera,Elegant Pan,"smooth slow-motion panning across the product, elegant reveal"
 Camera,Macro Close-up,extreme close-up macro shot capturing product texture

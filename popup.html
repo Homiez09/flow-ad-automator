@@ -1,105 +1,123 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Flow Ad Automator</title>
+  <title>Flow Ad Pro</title>
   <link rel="stylesheet" href="popup.css">
 </head>
 <body>
   <div class="container">
-    <h2>เครื่องมือสร้างโฆษณาอัตโนมัติ</h2>
+    <header>
+      <h1>Flow Ad Pro</h1>
+      <p class="subtitle">Automated Video Ad Generator</p>
+    </header>
+
     <form id="adForm">
+      <div class="section">
+        <div class="section-header">Product Details</div>
+        <div class="form-group">
+          <label for="productName">Product Name</label>
+          <input type="text" id="productName" placeholder="e.g. Speedster X" required>
+        </div>
 
-      <div class="form-group">
-        <label for="productName">ชื่อสินค้า</label>
-        <input type="text" id="productName" placeholder="เช่น Speedster X" required>
-      </div>
-
-      <div class="form-group">
-        <label for="style">สไตล์ภาพ (Style)</label>
-        <select id="style">
-          <option value="ultra-realistic, lifelike photography">Photorealistic (สมจริงเหมือนถ่ายภาพ)</option>
-          <option value="highly cinematic, blockbuster commercial style">Cinematic (ภาพยนตร์/โฆษณาระดับไฮเอนด์)</option>
-          <option value="high-quality 3D CGI animation">3D Animation (แอนิเมชัน 3 มิติ)</option>
-          <option value="clean, modern, minimalist studio lighting">Minimalist (เรียบหรู/สตูดิโอ)</option>
-          <option value="stop motion animation style">Stop Motion (สต็อปโมชัน)</option>
-        </select>
-      </div>
-
-      <div class="form-group">
-        <label for="background">ฉากหลังสำหรับโฆษณา (Ad Background)</label>
-        <select id="background">
-          <option value="minimalist product podium with soft shadows and elegant studio lighting">Minimalist Podium (หรูหรา เรียบง่าย เน้นสินค้า)</option>
-          <option value="luxurious modern interior with high-end furniture and soft morning sunlight">Premium Interior (ภายในอาคารที่หรูหรา)</option>
-          <option value="vibrant urban city street with blurred bokeh lights and neon signs">Urban Lifestyle (ถนนในเมือง แสงสีสดใส)</option>
-          <option value="lush natural landscape with soft sunlight filtered through leaves">Natural & Eco (ทิวทัศน์ธรรมชาติ สดชื่น)</option>
-          <option value="solid vibrant color background with sharp artistic shadows">Color Blocking (พื้นหลังสีสด กราฟิกทันสมัย)</option>
-          <option value="modern clean industrial loft with concrete walls and large windows">Modern Industrial (ลอฟท์เท่ๆ สไตล์อินดัสเทรียล)</option>
-          <option value="other">ระบุฉากหลังเอง (Custom Ad Background...)</option>
-        </select>
-        <input type="text" id="customBackground" placeholder="เช่น ชายหาดตอนพระอาทิตย์ตก, ร้านกาแฟสไตล์วินเทจ..." style="display: none; margin-top: 8px;">
-      </div>
-
-      <div class="form-row">
-        <div class="form-group half">
-          <label for="modelGender">นางแบบ/นายแบบ/ตัวละคร</label>
-          <select id="modelGender">
-            <option value="beautiful female">นางแบบ (หญิง)</option>
-            <option value="handsome male">นายแบบ (ชาย)</option>
-            <option value="custom character">ตัวละครของฉัน (อัปโหลดเอง)</option>
+        <div class="form-group">
+          <label for="style">Visual Style</label>
+          <select id="style">
+            <option value="ultra-realistic, lifelike photography">Photorealistic</option>
+            <option value="highly cinematic, blockbuster commercial style">Cinematic</option>
+            <option value="high-quality 3D CGI animation">3D Animation</option>
+            <option value="clean, modern, minimalist studio lighting">Minimalist Studio</option>
+            <option value="stop motion animation style">Stop Motion</option>
           </select>
         </div>
-        <div class="form-group half">
-          <label for="modelAction">ท่าทางการนำเสนอ (Action)</label>
-          <select id="modelAction">
-            <option value="holding and showing the product towards the camera with a confident smile">ถือโชว์สินค้า (Presenting)</option>
-            <option value="interacting and using the product naturally in daily life">กำลังใช้งานสินค้า (Using Product)</option>
-            <option value="smiling warmly and making eye contact with the camera while holding the product">สบตาผู้ชมอย่างจริงใจ (Eye Contact)</option>
+
+        <div class="form-group">
+          <label for="background">Ad Background</label>
+          <select id="background">
+            <option value="minimalist product podium with soft shadows and elegant studio lighting">Minimalist Podium</option>
+            <option value="luxurious modern interior with high-end furniture and soft morning sunlight">Premium Interior</option>
+            <option value="vibrant urban city street with blurred bokeh lights and neon signs">Urban Lifestyle</option>
+            <option value="lush natural landscape with soft sunlight filtered through leaves">Natural & Eco</option>
+            <option value="solid vibrant color background with sharp artistic shadows">Color Blocking</option>
+            <option value="modern clean industrial loft with concrete walls and large windows">Modern Industrial</option>
+            <option value="other">Other...</option>
           </select>
+          <input type="text" id="customBackground" placeholder="Describe custom background..." style="display: none; margin-top: 8px;">
         </div>
       </div>
 
-      <div class="form-row">
-        <div class="form-group half">
-          <label for="voice">โทนของภาพ (Mood & Tone)</label>
-          <select id="voice">
-            <option value="professional, trustworthy, and clean corporate style">Professional (ดูน่าเชื่อถือ)</option>
-            <option value="luxurious, elegant, and sophisticated high-end aesthetic">Luxury (หรูหรามีระดับ)</option>
-            <option value="vibrant, energetic, and youthful lifestyle vibe">Vibrant (สดใส สนุกสนาน)</option>
-          </select>
+      <div class="section">
+        <div class="section-header">Model & Interaction</div>
+        <div class="form-row">
+          <div class="form-group half">
+            <label for="modelGender">Talent / Model</label>
+            <select id="modelGender">
+              <option value="beautiful female">Female Model</option>
+              <option value="handsome male">Male Model</option>
+              <option value="custom character">Custom Character</option>
+            </select>
+          </div>
+          <div class="form-group half">
+            <label for="modelAction">Model Action</label>
+            <select id="modelAction">
+              <option value="holding and showing the product towards the camera with a confident smile">Presenting</option>
+              <option value="interacting and using the product naturally in daily life">Using Product</option>
+              <option value="smiling warmly and making eye contact with the camera while holding the product">Eye Contact</option>
+            </select>
+          </div>
         </div>
-        <div class="form-group half">
-          <label for="cameraAngle">การเคลื่อนไหว (Camera)</label>
-          <select id="cameraAngle">
-            <option value="dynamic tracking shot focusing on the product, cinematic energy">Dynamic (โฉบเฉี่ยวมีพลัง)</option>
-            <option value="smooth slow-motion panning across the product, elegant reveal">Elegant Pan (แพนช้าๆ หรูๆ)</option>
-            <option value="extreme close-up macro shot capturing product texture">Macro Close-up (เจาะรายละเอียด)</option>
-          </select>
+
+        <div class="form-row">
+          <div class="form-group half">
+            <label for="voice">Mood & Tone</label>
+            <select id="voice">
+              <option value="professional, trustworthy, and clean corporate style">Professional</option>
+              <option value="luxurious, elegant, and sophisticated high-end aesthetic">Luxury</option>
+              <option value="vibrant, energetic, and youthful lifestyle vibe">Vibrant</option>
+              <option value="moody, dramatic, and cinematic with high contrast lighting">Dramatic</option>
+            </select>
+          </div>
+          <div class="form-group half">
+            <label for="cameraAngle">Camera Work</label>
+            <select id="cameraAngle">
+              <option value="dynamic tracking shot focusing on the product, cinematic energy">Dynamic</option>
+              <option value="smooth slow-motion panning across the product, elegant reveal">Elegant Pan</option>
+              <option value="extreme close-up macro shot capturing product texture">Macro Close-up</option>
+            </select>
+          </div>
         </div>
       </div>
 
-      <div class="form-row">
-        <div class="form-group half">
-          <label for="aspectRatio">สัดส่วนภาพ</label>
-          <select id="aspectRatio">
-            <option value="portrait">9:16 (แนวตั้ง Ad)</option>
-            <option value="landscape">16:9 (แนวนอน TV)</option>
-          </select>
+      <div class="section">
+        <div class="section-header">Video Settings</div>
+        <div class="form-row">
+          <div class="form-group half">
+            <label for="aspectRatio">Aspect Ratio</label>
+            <select id="aspectRatio">
+              <option value="portrait">9:16 (Vertical Ad)</option>
+              <option value="landscape">16:9 (Horizontal TV)</option>
+            </select>
+          </div>
+          <div class="form-group half">
+            <label for="numClips">Clips Count</label>
+            <input type="number" id="numClips" value="1" min="1" max="4">
+          </div>
         </div>
-        <div class="form-group half">
-          <label for="numClips">จำนวนคลิป</label>
-          <input type="number" id="numClips" value="1" min="1" max="4">
+
+        <div class="form-group">
+          <label for="script">Ad Concept / Script (Optional)</label>
+          <textarea id="script" rows="2" placeholder="AI will generate a Thai script if left blank..."></textarea>
         </div>
       </div>
 
-      <div class="form-group">
-        <label for="script">เรื่องราว / คอนเซปต์ (Script)</label>
-        <textarea id="script" rows="3" placeholder="อธิบายเรื่องราวหรือสิ่งที่อยากให้เกิดขึ้นในวิดีโอ (ภาษาไทยหรืออังกฤษก็ได้)"></textarea>
-      </div>
-
-      <button type="submit" id="generateBtn" style="background-color: #1a73e8; margin-top: 8px;">สร้างโฆษณา (รูปภาพ ➡️ วิดีโอ)</button>
+      <button type="submit" id="generateBtn">Generate Pro Ad Workflow</button>
     </form>
+    
     <div id="status"></div>
+    
+    <footer>
+      Flow Ad Pro &copy; 2026
+    </footer>
   </div>
   <script src="popup.js"></script>
 </body>
