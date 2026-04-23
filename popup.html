@@ -46,6 +46,21 @@
         </div>
       </div>
 
+      <div class="form-row">
+        <div class="form-group half">
+          <label for="aspectRatio">สัดส่วนภาพ</label>
+          <select id="aspectRatio">
+            <option value="16:9">16:9 (แนวนอน)</option>
+            <option value="9:16">9:16 (แนวตั้ง)</option>
+            <option value="1:1">1:1 (จัตุรัส)</option>
+          </select>
+        </div>
+        <div class="form-group half">
+          <label for="numClips">จำนวนคลิป</label>
+          <input type="number" id="numClips" value="1" min="1" max="4">
+        </div>
+      </div>
+
       <div class="form-group">
         <label for="cameraAngle">มุมกล้องและการเคลื่อนไหว (Camera)</label>
         <select id="cameraAngle">
@@ -62,7 +77,8 @@
         <textarea id="script" rows="3" placeholder="อธิบายเรื่องราวหรือสิ่งที่อยากให้เกิดขึ้นในวิดีโอ (ภาษาไทยหรืออังกฤษก็ได้)"></textarea>
       </div>
 
-      <button type="submit" id="generateBtn">สร้างวิดีโอโฆษณา</button>
+      <button type="button" id="generateImageBtn" style="background-color: #34a853; margin-bottom: 8px;">1. สร้างรูปภาพเริ่มต้น (Image)</button>
+      <button type="button" id="generateVideoBtn" style="background-color: #1a73e8;">2. สร้างวิดีโอจากภาพ (Video)</button>
     </form>
     <div id="status"></div>
   </div>

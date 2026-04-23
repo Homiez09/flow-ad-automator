@@ -8,11 +8,11 @@ const SELECTORS = {
 };
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
-  if (request.action === 'generateAd') {
-    console.log('Flow Ad Automator: ได้รับคำสั่งสร้างโฆษณา', request);
+  if (request.action === 'generateImage' || request.action === 'generateVideo') {
+    console.log(`Flow Ad Automator: ได้รับคำสั่ง ${request.action}`, request);
     
     // ทำงานแบบ Async
-    injectAndGenerate(request.prompt, request.settings).then(success => {
+    injectAndGenerate(request.action, request.prompt, request.settings).then(success => {
         sendResponse({ success: success });
     });
     
@@ -34,9 +34,9 @@ function findElementByText(selector, textToFind) {
 // ฟังก์ชันหน่วงเวลา
 const delay = (ms) => new Promise(res => setTimeout(res, ms));
 
-async function injectAndGenerate(promptText, settings) {
+async function injectAndGenerate(actionType, promptText, settings) {
   try {
-    console.log('กำลังพิมพ์ Prompt...');
+    console.log(`กำลังพิมพ์ Prompt สำหรับ ${actionType}...`);
     // 1. หาช่องกรอกข้อความ (Editor)
     const editor = document.querySelector(SELECTORS.promptEditor);
 
@@ -59,7 +59,7 @@ async function injectAndGenerate(promptText, settings) {
     document.execCommand('selectAll', false, null);
     document.execCommand('delete', false, null);
 
-    // จำลองการ Paste ข้อความลงไป (Slate.js จะรับรู้การ Paste ได้ดีที่สุด)
+    // จำลองการ Paste ข้อความลงไป
     const dataTransfer = new DataTransfer();
     dataTransfer.setData('text/plain', promptText);
     const pasteEvent = new ClipboardEvent('paste', {
@@ -86,15 +86,72 @@ async function injectAndGenerate(promptText, settings) {
 
     await delay(500); // รอให้ UI อัปเดตข้อความ
 
+    // 3. จัดการตั้งค่าผ่านปุ่ม Popup Menu
+    console.log('กำลังเปิดเมนูตั้งค่า...');
+    // หาปุ่มตั้งค่า (ปุ่มที่มี aria-haspopup="menu")
+    const allPopupButtons = document.querySelectorAll(SELECTORS.settingsButton);
+    let settingsBtn = null;
+    
+    // เอาปุ่มสุดท้ายที่เจอ ซึ่งมักจะเป็นปุ่มตั้งค่าที่อยู่ติดกับปุ่มส่งใน UI แบบนี้
+    if (allPopupButtons.length > 0) {
+      settingsBtn = allPopupButtons[allPopupButtons.length - 1];
+    }
+
+    if (settingsBtn) {
+        settingsBtn.click();
+        console.log('เปิดเมนูตั้งค่าแล้ว รอเมนูแสดงผล...');
+        await delay(1200); // รอให้เมนู Pop-up (Radix UI) เด้งขึ้นมาและ render เต็มที่
+        
+        if (actionType === 'generateImage') {
+            console.log('กำลังสลับไปโหมด สร้างรูปภาพ');
+            const imageTab = findElementByText('[role="tab"]', 'รูปภาพ');
+            if (imageTab) {
+                imageTab.click();
+                await delay(500);
+            }
+        } else if (actionType === 'generateVideo') {
+            console.log('กำลังสลับไปโหมด สร้างวิดีโอ');
+            const videoTab = findElementByText('[role="tab"]', 'วิดีโอ');
+            if (videoTab) {
+                videoTab.click();
+                await delay(500);
+            }
+
+            // ตั้งค่า Aspect Ratio และ จำนวนคลิป เฉพาะโหมดวิดีโอ
+            if (settings.aspectRatio) {
+              console.log('กำลังหาสัดส่วนภาพ:', settings.aspectRatio);
+              let ratioOption = findElementByText('[role="tab"], button', settings.aspectRatio);
+              if (ratioOption) {
+                ratioOption.click();
+                await delay(500);
+              }
+            }
+
+            if (settings.numClips) {
+              const clipText = 'x' + settings.numClips.toString();
+              console.log('กำลังหาจำนวนคลิป:', clipText);
+              let clipOption = findElementByText('[role="tab"], button', clipText);
+              if (clipOption) {
+                 clipOption.click();
+                 await delay(500);
+              }
+            }
+        }
+
+        // กด ESC เพื่อปิด Radix UI Menu
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
+        await delay(500);
+
+    } else {
+      console.log('ไม่พบปุ่มเปิดเมนูตั้งค่า ข้ามขั้นตอนการตั้งค่า');
+    }
+
     // 6. จำลองการกด Enter ในช่อง Editor เพื่อส่งคำสั่ง
     console.log('กำลังกด Enter...');
-    
-    // ดึง Focus กลับมาที่ Editor ก่อน (เพราะหลังจากกดเมนูตั้งค่า Focus อาจจะหลุดไป)
     editor.focus();
     await delay(300);
 
-    // จำลองการกดคีย์ Enter ทั้ง 3 จังหวะ (คอมเมนต์ไว้ก่อนเพื่อกันเครดิตหมด)
-    /*
+    // Uncommented to actually submit
     const enterDown = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true });
     const enterPress = new KeyboardEvent('keypress', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true });
     const enterUp = new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true });
@@ -102,9 +159,8 @@ async function injectAndGenerate(promptText, settings) {
     editor.dispatchEvent(enterDown);
     editor.dispatchEvent(enterPress);
     editor.dispatchEvent(enterUp);
-    */
     
-    console.log('Flow Ad Automator: วาง Prompt และตั้งค่าสำเร็จ (ข้ามการกด Enter)');
+    console.log(`Flow Ad Automator: ส่งคำสั่ง ${actionType} เรียบร้อย!`);
     return true;
 
   } catch (err) {

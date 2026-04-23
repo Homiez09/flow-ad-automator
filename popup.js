@@ -1,9 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
-  const form = document.getElementById('adForm');
   const statusDiv = document.getElementById('status');
 
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
+  async function handleGeneration(type) {
     statusDiv.textContent = '';
     statusDiv.className = '';
 
@@ -13,32 +11,54 @@ document.addEventListener('DOMContentLoaded', () => {
       style: document.getElementById('style').value,
       modelGender: document.getElementById('modelGender').value,
       voice: document.getElementById('voice').value,
+      aspectRatio: document.getElementById('aspectRatio').value,
+      numClips: document.getElementById('numClips').value,
       cameraAngle: document.getElementById('cameraAngle').value,
       script: document.getElementById('script').value
     };
 
-    // Construct the detailed prompt
-    let promptParts = [
-      `Generate a highly detailed, premium-quality commercial video advertisement.`,
-      `Product Name: "${formData.productName}".`,
-      `Visual Style and Lighting: ${formData.style}.`,
-      `Overall Tone and Mood: ${formData.voice}.`,
-      `Camera Work and Composition: ${formData.cameraAngle}.`
-    ];
-
-    if (formData.modelGender !== 'none') {
-      promptParts.push(`Talent/Model: The scene features a ${formData.modelGender} interacting with the product naturally, enhancing the premium feel.`);
-    }
-
-    if (formData.script.trim() !== '') {
-      promptParts.push(`Narrative/Action: The visual sequence should represent the following concept or script: "${formData.script}". Ensure the pacing and visuals match this storyline perfectly.`);
-    }
+    let promptParts = [];
     
-    promptParts.push(`Technical requirements: 8k resolution, ultra-detailed textures, perfect color grading, masterpiece commercial quality.`);
+    if (type === 'image') {
+      promptParts = [
+        `High quality still image generation.`,
+        `Subject: A product called "${formData.productName}".`,
+        `Visual Style and Lighting: ${formData.style}.`,
+        `Overall Tone and Mood: ${formData.voice}.`
+      ];
+
+      if (formData.modelGender !== 'none') {
+        promptParts.push(`The scene features a ${formData.modelGender} interacting with the product naturally, enhancing the premium feel.`);
+      }
+
+      if (formData.script.trim() !== '') {
+        promptParts.push(`Concept: "${formData.script}".`);
+      }
+      
+      promptParts.push(`Technical requirements: 8k resolution, masterpiece quality photography.`);
+      
+    } else if (type === 'video') {
+      promptParts = [
+        `Generate a highly detailed, premium-quality commercial video advertisement using the provided reference image.`,
+        `Product Name: "${formData.productName}".`,
+        `Visual Style and Lighting: ${formData.style}.`,
+        `Overall Tone and Mood: ${formData.voice}.`,
+        `Camera Work and Composition: ${formData.cameraAngle}.`
+      ];
+
+      if (formData.modelGender !== 'none') {
+        promptParts.push(`Talent/Model: The scene features a ${formData.modelGender} interacting with the product naturally, maintaining consistency with the reference image.`);
+      }
+
+      if (formData.script.trim() !== '') {
+        promptParts.push(`Narrative/Action: The visual sequence should represent the following concept or script: "${formData.script}". Ensure the pacing and visuals match this storyline perfectly.`);
+      }
+      
+      promptParts.push(`Technical requirements: 8k resolution, ultra-detailed textures, perfect color grading, cinematic motion, masterpiece commercial quality.`);
+    }
 
     const finalPrompt = promptParts.join(' ');
     
-    // สำเนา (Copy) ข้อความเก็บไว้ใน Clipboard ของเครื่องผู้ใช้
     try {
       await navigator.clipboard.writeText(finalPrompt);
     } catch (err) {
@@ -46,16 +66,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const messagePayload = {
-      action: 'generateAd',
+      action: type === 'image' ? 'generateImage' : 'generateVideo',
       prompt: finalPrompt,
       settings: formData
     };
 
     try {
-      // Get the active tab
       const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      
-      // Check if we are on a labs.google page
       if (tab.url && tab.url.includes('labs.google')) {
         chrome.tabs.sendMessage(tab.id, messagePayload, (response) => {
           if (chrome.runtime.lastError) {
@@ -77,5 +94,8 @@ document.addEventListener('DOMContentLoaded', () => {
       statusDiv.className = 'error';
       console.error(err);
     }
-  });
+  }
+
+  document.getElementById('generateImageBtn').addEventListener('click', () => handleGeneration('image'));
+  document.getElementById('generateVideoBtn').addEventListener('click', () => handleGeneration('video'));
 });
