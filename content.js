@@ -274,21 +274,30 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
     if (startFrameBtn) {
         console.log('พบปุ่ม "เริ่ม" แล้ว! กำลังเปิด Library...', startFrameBtn);
         await simulateClick(startFrameBtn);
-        await delay(2000); // เพิ่มเวลารอ Popup นิดนึง
+        console.log('รอ 3 วินาทีเพื่อให้ Library โหลดรูปภาพ...');
+        await delay(3000); // เพิ่มเวลารอตามที่คุณขอ (3s)
 
         // 2. เลือกรูปแรกสุด (Index 0) ใน Library
-        const libraryList = document.querySelector('div[data-testid="virtuoso-item-list"]');
+        // เราจะค้นหา virtuoso-item-list ที่อยู่ใน Dialog/Popup
+        const libraryList = document.querySelector('div[role="dialog"] div[data-testid="virtuoso-item-list"], div[data-testid="virtuoso-item-list"]');
+        
         if (libraryList) {
+            console.log('พบ Library List แล้ว กำลังหาใบแรก (Index 0)...');
             const firstLibraryItem = libraryList.querySelector('div[data-index="0"]');
+            
             if (firstLibraryItem) {
-                console.log('เลือกรูปภาพใบแรกจาก Library...');
+                console.log('พบรูปภาพใบแรก (Index 0)! กำลังคลิกเลือก...');
                 await simulateClick(firstLibraryItem);
-                await delay(1000); // รอให้ระบบเลือกรูป
+                await delay(1500); // รอให้ระบบประมวลผลการเลือกรูป
             } else {
-                console.error('ไม่พบรูปภาพใน Library (Index 0)');
-                alert('ไม่พบรูปภาพใน Library กรุณาเลือกด้วยตัวเอง');
+                console.error('ไม่พบรูปภาพ Index 0 ใน Library');
+                alert('เปิดเมนูสำเร็จ แต่หารูปภาพ Index 0 ไม่เจอ กรุณาคลิกเลือกรูปที่ต้องการด้วยตัวเองครับ');
                 return false;
             }
+        } else {
+            console.error('ไม่พบ virtuoso-item-list ใน Library');
+            alert('ไม่พบรายการรูปภาพใน Library กรุณาเลือกด้วยตัวเองครับ');
+            return false;
         }
     } else {
         console.error('ไม่พบปุ่ม "เริ่ม" (Start Frame)');
