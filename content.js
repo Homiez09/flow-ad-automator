@@ -193,26 +193,33 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
         if (allTiles.length > 0) {
              // เจาะจงไปที่ Tile ใบสุดท้ายที่อยู่ในหน้าเว็บเสมอ (ซึ่งควรเป็นอันที่เพิ่งสั่งสร้าง)
              const latestTile = allTiles[allTiles.length - 1];
+             const tileId = latestTile.getAttribute('data-tile-id');
              const tileText = latestTile.innerText || latestTile.textContent || "";
+             
+             console.log(`[Debug Fetch] กำลังตรวจสอบ Tile ID: ${tileId}`);
+             console.log(`[Debug Fetch] เนื้อหาข้อความใน Tile: "${tileText.substring(0, 100)}..."`);
              
              // ตรวจสอบเปอร์เซ็นต์
              const percentMatch = tileText.match(/(\d+)\s*%/);
              if (percentMatch) {
                   const progress = percentMatch[0];
-                  console.log(`[Status] กำลังสร้าง: ${progress}`);
+                  console.log(`[Status] กำลังสร้าง: ${progress} (จาก Tile ID: ${tileId})`);
                   chrome.runtime.sendMessage({ action: 'updateStatus', message: `กำลังสร้างรูปภาพ: ${progress}` });
              } else {
                   // ถ้าไม่มีเปอร์เซ็นต์แล้ว ให้เช็คว่ารูปภาพ (img) และเมนู (sc-1046f06c-0) มาหรือยัง
                   const hasImage = latestTile.querySelector('img');
                   const hasMenu = latestTile.querySelector('.sc-1046f06c-0');
 
+                  console.log(`[Debug Check] hasImage: ${!!hasImage}, hasMenu: ${!!hasMenu}`);
+
                   if (hasImage && hasMenu) {
                        console.log('%c เสร็จ ', 'background: #222; color: #bada55; font-size: 20px;');
+                       console.log(`[Final] สร้างสำเร็จที่ Tile ID: ${tileId}`);
                        chrome.runtime.sendMessage({ action: 'updateStatus', message: `เสร็จสมบูรณ์!` });
                        isGenerationComplete = true;
                        break;
                   } else {
-                       console.log('[Status] เปอร์เซ็นต์หายแล้ว แต่กำลังรอ Render รูปภาพ...');
+                       console.log('[Status] ยังไม่พบเปอร์เซ็นต์ และยังไม่พบรูปภาพ/เมนูที่สมบูรณ์... กำลังรอ');
                   }
              }
         } else {
