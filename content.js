@@ -250,20 +250,31 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
     console.log('--- PHASE 3: กำลังนำรูปที่สร้างเสร็จมาทำวิดีโอ ---');
     
     // 1. กดปุ่ม "เริ่ม" (Start Frame) เพื่อเปิด Library
-    // ปุ่มนี้มี aria-haspopup="dialog"
-    const dialogButtons = document.querySelectorAll('div[aria-haspopup="dialog"], button[aria-haspopup="dialog"]');
+    // พยายามหาปุ่มที่มีคำว่า "เริ่ม" หรือมี aria-haspopup="dialog"
     let startFrameBtn = null;
-    for (let btn of dialogButtons) {
-        if (btn.textContent.includes('เริ่ม')) {
-            startFrameBtn = btn;
+    const allDialogTriggers = document.querySelectorAll('[aria-haspopup="dialog"]');
+    
+    console.log(`[Debug] พบปุ่ม aria-haspopup="dialog" ทั้งหมด ${allDialogTriggers.length} ปุ่ม`);
+    
+    for (let el of allDialogTriggers) {
+        const text = (el.innerText || el.textContent || "").trim();
+        console.log(`[Debug] ตรวจสอบปุ่ม Dialog: "${text}"`);
+        if (text === 'เริ่ม' || text.includes('เริ่ม')) {
+            startFrameBtn = el;
             break;
         }
     }
 
+    // กรณีหาจากข้อความไม่เจอ (อาจจะมีไอคอนบัง) ลองหาจากตำแหน่ง (ปุ่มแรกในกลุ่ม)
+    if (!startFrameBtn && allDialogTriggers.length >= 1) {
+        console.log('[Debug] หาจากข้อความไม่เจอ ลองใช้ปุ่มแรกที่พบ...');
+        startFrameBtn = allDialogTriggers[0];
+    }
+
     if (startFrameBtn) {
-        console.log('กำลังเปิด Library (กดปุ่มเริ่ม)...');
+        console.log('พบปุ่ม "เริ่ม" แล้ว! กำลังเปิด Library...', startFrameBtn);
         await simulateClick(startFrameBtn);
-        await delay(1500); // รอ Popup Library โหลด
+        await delay(2000); // เพิ่มเวลารอ Popup นิดนึง
 
         // 2. เลือกรูปแรกสุด (Index 0) ใน Library
         const libraryList = document.querySelector('div[data-testid="virtuoso-item-list"]');
