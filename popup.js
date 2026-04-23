@@ -77,8 +77,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     try {
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-      if (tab.url && tab.url.includes('labs.google')) {
+      const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+      if (tab && tab.url && tab.url.includes('labs.google')) {
         chrome.tabs.sendMessage(tab.id, messagePayload, (response) => {
           if (chrome.runtime.lastError) {
             statusDiv.textContent = 'Error: Make sure you are on the Google Labs Flow page and refresh it.';
