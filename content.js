@@ -213,15 +213,35 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
             }
 
             if (isAllNewTilesFinished && targetTile) {
+                // จำลองเอาเมาส์ไปชี้ (Hover) ที่กล่องรูปภาพ เพื่อบังคับให้ปุ่ม 3 จุด (หรือเมนู) ปรากฏขึ้นมา
+                targetTile.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, cancelable: true, view: window }));
+                targetTile.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
+                targetTile.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, cancelable: true, view: window }));
+                
+                await delay(500); // รอให้ UI วาดปุ่ม
+
                 // ถ้ารูปใหม่โหลดเสร็จหมดแล้ว จะมีภาพและปุ่ม 3 จุด
                 const menuWrapper = targetTile.querySelector('.sc-1046f06c-0');
                 if (menuWrapper) {
-                    // พยายามหาจุดสามจุดข้างใน
-                    const threeDotsBtn = menuWrapper.querySelector('div[style*="opacity"]') || menuWrapper.lastElementChild || menuWrapper.firstElementChild;
-                    if (threeDotsBtn) {
+                    // ปุ่ม 3 จุดมักจะโผล่มาเป็น div ลูกตัวสุดท้าย หรือตัวที่มี opacity เปลี่ยนไป
+                    // ลองหาคลาส -3 หรือดึงตัวลูกตัวสุดท้ายเลย
+                    const threeDotsBtn = menuWrapper.querySelector('.sc-1046f06c-3') || menuWrapper.lastElementChild;
+                    if (threeDotsBtn && threeDotsBtn.offsetParent !== null) { // เช็คว่ามองเห็นจริงไหม
                         generatedImageContainer = threeDotsBtn;
                         break;
                     }
+                }
+                
+                // เผื่อว่าคลาส .sc-1046f06c-0 เปลี่ยนไป ลองหาแบบกว้างๆ
+                if (!generatedImageContainer) {
+                     const anyIcon = targetTile.querySelector('i.google-symbols, i.material-icons');
+                     if (anyIcon) {
+                         const parentBtn = anyIcon.closest('div[style*="opacity"], button');
+                         if (parentBtn) {
+                             generatedImageContainer = parentBtn;
+                             break;
+                         }
+                     }
                 }
             }
         } else {
