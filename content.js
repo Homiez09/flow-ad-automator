@@ -177,103 +177,92 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
     await pressEnter(editor);
 
     // ==== PHASE 2: WAIT & ANIMATE ====
-    console.log('--- PHASE 2: รอรูปสร้างเสร็จแล้วทำให้เคลื่อนไหว ---');
+    console.log('--- PHASE 2: รอรูปสร้างเสร็จ (รัวๆ) ---');
     
-    let generatedImageContainer = null;
+    let generatedImageTile = null;
     let attempts = 0;
-    const MAX_ATTEMPTS = 60; // รอสูงสุด 60 * 3วิ = 3 นาที
+    const MAX_ATTEMPTS = 180; // รอสูงสุด 180 * 1วิ = 3 นาที
 
-    while (!generatedImageContainer && attempts < MAX_ATTEMPTS) {
-        await delay(3000);
-        console.log(`กำลังรอรูป... (${attempts + 1}/${MAX_ATTEMPTS})`);
+    while (!generatedImageTile && attempts < MAX_ATTEMPTS) {
+        await delay(1000); // เช็ครัวๆ ทุก 1 วินาทีตามคำขอ
         
-        // หากล่องก้อนใหญ่ที่สุด (บรรจุรูปภาพ)
         const allGrids = document.querySelectorAll('div[data-testid="virtuoso-item-list"] > div[data-index]');
-        
-        // เช็คว่ามีก้อนใหม่เกิดขึ้นมาไหม
         if (allGrids.length > 0) {
-             // เอาก้อนแรกสุดของอันล่าสุด (เพราะบางทีมีหลายก้อนในแชท)
              const latestGrid = allGrids[allGrids.length - 1];
-             
-             // จาก HTML ที่ส่งมา รูปภาพแต่ละรูปจะอยู่ใน div > div > div[data-tile-id]
-             // เราจะเจาะเอารูปแรกสุดของก้อนนี้
              const firstTile = latestGrid.querySelector('div[data-tile-id]');
              
              if (firstTile) {
-                 const tileText = firstTile.textContent || "";
+                 const tileText = firstTile.innerText || firstTile.textContent || "";
                  
-                 // 1. เช็คว่ามี % ไหม (ถ้ามีแปลว่ากำลังโหลด)
-                 if (tileText.match(/\d+%/)) {
-                      console.log('พบตัวเลข % แสดงว่ายังโหลดไม่เสร็จ...');
+                 // เช็คเปอร์เซ็นต์แบบละเอียด (รัวๆ)
+                 const percentMatch = tileText.match(/(\d+)\s*%/);
+                 if (percentMatch) {
+                      console.log(`กำลังสร้าง... ${percentMatch[0]}`);
                       attempts++;
                       continue;
                  }
                  
-                 // 2. เช็คว่าล้มเหลวไหม
+                 // เช็คว่ามีตัวบ่งชี้การโหลดอื่นๆ ไหม (เช่น class ที่แสดงแอนิเมชันโหลด)
+                 if (firstTile.querySelector('.sc-7a78fdd8-4') || firstTile.querySelector('.sc-55ebc859-0')) {
+                      console.log('พบ Loading Indicator... รอสักครู่');
+                      attempts++;
+                      continue;
+                 }
+
                  if (tileText.includes('ล้มเหลว')) {
-                      console.error('การสร้างภาพล้มเหลว');
-                      alert('การสร้างภาพล้มเหลว กรุณาลองใหม่อีกครั้ง');
+                      alert('การสร้างภาพล้มเหลว');
                       return false;
                  }
 
-                 // 3. ตรวจสอบว่ามีเมนู 3 จุดโผล่มาหรือยัง (ตัวบ่งบอกว่าเสร็จจริง)
-                 // จาก HTML คือ .sc-1046f06c-0 zTnBp และข้างในมี .sc-1046f06c-2 ddFjiJ
+                 // ตรวจสอบความพร้อมของเมนู 3 จุด
                  const menuWrapper = firstTile.querySelector('.sc-1046f06c-0');
-                 const threeDotsBtn = menuWrapper ? (menuWrapper.querySelector('.sc-1046f06c-2') || menuWrapper.lastElementChild) : null;
-
-                 if (!threeDotsBtn || !menuWrapper) {
-                      console.log('รูปอาจจะขึ้นแล้ว แต่ปุ่มเมนู 3 จุดยังไม่มา กำลังรอต่อไป...');
-                      attempts++;
-                      continue;
-                 }
-
-                 // ถ้ารูปโหลดเสร็จแล้ว และมีปุ่ม 3 จุดแล้ว
-                 console.log('รูปภาพแรกโหลดเสร็จสมบูรณ์! เตรียมกดปุ่ม 3 จุด');
-                 
-                 // จำลอง Hover เพื่อให้ปุ่มโผล่ (กันเหนียว)
-                 firstTile.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, cancelable: true, view: window }));
-                 firstTile.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
-                 await delay(800);
-
-                 if (threeDotsBtn) {
-                     generatedImageContainer = threeDotsBtn;
-                     break;
+                 if (menuWrapper && firstTile.querySelector('img')) {
+                      console.log('รูปภาพโหลดเสร็จสมบูรณ์ (100%) และพบเมนูเตรียมพร้อม');
+                      generatedImageTile = firstTile;
+                      break;
                  }
              }
         }
         attempts++;
     }
 
-    if (!generatedImageContainer) {
-        console.error('รอรูปภาพนานเกินไป หรือหาปุ่ม 3 จุดไม่เจอ (หมดเวลา 3 นาที)');
-        alert('รอนานเกินไป ระบบหาปุ่มทำให้เป็นภาพเคลื่อนไหวไม่เจอ กรุณาทำต่อด้วยตัวเองครับ');
+    if (!generatedImageTile) {
+        alert('รอนานเกินไป ระบบหาไม่เจอ');
         return false;
     }
 
-    console.log('พบรูปภาพใหม่แล้ว! กำลังกดจุด 3 จุด...');
-    // จำลอง Hover ถ้าจำเป็น
-    generatedImageContainer.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-    await delay(300);
-    generatedImageContainer.click();
-    await delay(1000); // รอเมนู Dropdown เปิด
-
-    console.log('กำลังหาคำว่า ทำให้เป็นภาพเคลื่อนไหว...');
-    const dropdownItems = document.querySelectorAll('[role="menuitem"]');
+    console.log('กำลังเปิดเมนู 3 จุด...');
+    // พยายาม Hover และคลิกจนกว่าเมนูจะโผล่
     let animateBtn = null;
-    for (let item of dropdownItems) {
-        if (item.textContent.includes('ทำให้เป็นภาพเคลื่อนไหว')) {
-            animateBtn = item;
-            break;
+    for (let i = 0; i < 10; i++) {
+        generatedImageTile.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+        const menuTrigger = generatedImageTile.querySelector('.sc-1046f06c-2') || generatedImageTile.querySelector('.sc-1046f06c-0 > div:last-child');
+        
+        if (menuTrigger) {
+            await simulateClick(menuTrigger);
+            await delay(800); // รอเมนูเด้ง (Portal)
+
+            // ค้นหาปุ่ม "ทำให้เป็นภาพเคลื่อนไหว" ทั่วทั้ง body เพราะมันเป็น Portal
+            const allPossibleItems = document.querySelectorAll('[role="menuitem"], button, div');
+            for (let item of allPossibleItems) {
+                if (item.textContent && item.textContent.trim() === 'ทำให้เป็นภาพเคลื่อนไหว') {
+                    animateBtn = item;
+                    break;
+                }
+            }
         }
+        
+        if (animateBtn) break;
+        console.log('ยังไม่เจอเมนู "ทำให้เป็นภาพเคลื่อนไหว" พยายามคลิกใหม่...');
+        await delay(500);
     }
 
     if (animateBtn) {
-        animateBtn.click();
-        console.log('คลิก "ทำให้เป็นภาพเคลื่อนไหว" สำเร็จ! รอมันโหลดเข้าช่องแชท...');
-        await delay(2000); // รอให้มันโยนรูปเข้าไปในกล่องแชท
+        await simulateClick(animateBtn);
+        console.log('คลิก "ทำให้เป็นภาพเคลื่อนไหว" สำเร็จ!');
+        await delay(2000); 
     } else {
-         console.error('ไม่พบปุ่ม "ทำให้เป็นภาพเคลื่อนไหว" ในเมนู');
-         alert('ไม่พบตัวเลือกทำให้เคลื่อนไหว กรุณากดด้วยตัวเอง');
+         alert('หาปุ่ม "ทำให้เป็นภาพเคลื่อนไหว" ไม่พบจริงๆ ครับ กรุณากดด้วยตัวเอง');
          return false;
     }
 
