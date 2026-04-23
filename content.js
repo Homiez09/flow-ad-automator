@@ -325,7 +325,7 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
     console.log('วาง Prompt วิดีโอสำเร็จ! (พร้อมส่งคำสั่ง)');
     
     // (คอมเมนต์ Enter ไว้เหมือนเดิมเพื่อเซฟเครดิต)
-    // await pressEnter(editor);
+    await pressEnter(editor);
 
     console.log('🎉 Automation สำเร็จครบถ้วนทุกขั้นตอน!');
     chrome.runtime.sendMessage({ action: 'updateStatus', message: `เสร็จสมบูรณ์! พร้อมสร้างวิดีโอ` });
