@@ -185,28 +185,44 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
     const MAX_ATTEMPTS = 200; // รอสูงสุด (200 * 3วิ) = 10 นาที
 
     while (!isGenerationComplete && attempts < MAX_ATTEMPTS) {
-        console.log(`[Fetch] รอบที่ ${attempts + 1}: กำลังตรวจสอบ DOM ของรายการล่าสุด...`);
+        console.log(`[Fetch] รอบที่ ${attempts + 1}: กำลังตรวจสอบข้อมูลล่าสุด...`);
         
-        // ดึงรายการทั้งหมดจาก virtuoso-item-list
-        const allTiles = document.querySelectorAll('div[data-testid="virtuoso-item-list"] div[data-tile-id]');
+        const virtuosoList = document.querySelector('div[data-testid="virtuoso-item-list"]');
+        let latestTile = null;
+
+        if (virtuosoList) {
+            // หาแถวทั้งหมด (rows) และเลือกแถวที่มี data-index สูงสุด
+            const rows = Array.from(virtuosoList.querySelectorAll(':scope > div[data-index]'));
+            if (rows.length > 0) {
+                // เรียงลำดับตาม index เพื่อหาอันล่าสุดจริงๆ
+                rows.sort((a, b) => parseInt(a.getAttribute('data-index')) - parseInt(b.getAttribute('data-index')));
+                const latestRow = rows[rows.length - 1];
+                const rowIndex = latestRow.getAttribute('data-index');
+                
+                // หา Tile ทั้งหมดในแถวล่าสุดนี้
+                const tilesInRow = latestRow.querySelectorAll('div[data-tile-id]');
+                if (tilesInRow.length > 0) {
+                    // เลือก Tile ใบสุดท้ายของแถวล่าสุด (ล่าสุดของล่าสุด)
+                    latestTile = tilesInRow[tilesInRow.length - 1];
+                    console.log(`[Debug] ตรวจสอบแถวที่: ${rowIndex}, จำนวน Tile ในแถวนี้: ${tilesInRow.length}`);
+                }
+            }
+        }
         
-        if (allTiles.length > 0) {
-             // เจาะจงไปที่ Tile ใบสุดท้ายที่อยู่ในหน้าเว็บเสมอ (ซึ่งควรเป็นอันที่เพิ่งสั่งสร้าง)
-             const latestTile = allTiles[allTiles.length - 1];
+        if (latestTile) {
              const tileId = latestTile.getAttribute('data-tile-id');
              const tileText = latestTile.innerText || latestTile.textContent || "";
              
-             console.log(`[Debug Fetch] กำลังตรวจสอบ Tile ID: ${tileId}`);
-             console.log(`[Debug Fetch] เนื้อหาข้อความใน Tile: "${tileText.substring(0, 100)}..."`);
+             console.log(`[Debug Fetch] กำลังติดตาม Tile ID: ${tileId}`);
              
              // ตรวจสอบเปอร์เซ็นต์
              const percentMatch = tileText.match(/(\d+)\s*%/);
              if (percentMatch) {
                   const progress = percentMatch[0];
-                  console.log(`[Status] กำลังสร้าง: ${progress} (จาก Tile ID: ${tileId})`);
+                  console.log(`[Status] กำลังสร้าง: ${progress}`);
                   chrome.runtime.sendMessage({ action: 'updateStatus', message: `กำลังสร้างรูปภาพ: ${progress}` });
              } else {
-                  // ถ้าไม่มีเปอร์เซ็นต์แล้ว ให้เช็คว่ารูปภาพ (img) และเมนู (sc-1046f06c-0) มาหรือยัง
+                  // เช็คสถานะเสร็จสมบูรณ์
                   const hasImage = latestTile.querySelector('img');
                   const hasMenu = latestTile.querySelector('.sc-1046f06c-0');
 
@@ -214,16 +230,17 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
 
                   if (hasImage && hasMenu) {
                        console.log('%c เสร็จ ', 'background: #222; color: #bada55; font-size: 20px;');
-                       console.log(`[Final] สร้างสำเร็จที่ Tile ID: ${tileId}`);
                        chrome.runtime.sendMessage({ action: 'updateStatus', message: `เสร็จสมบูรณ์!` });
                        isGenerationComplete = true;
                        break;
                   } else {
-                       console.log('[Status] ยังไม่พบเปอร์เซ็นต์ และยังไม่พบรูปภาพ/เมนูที่สมบูรณ์... กำลังรอ');
+                       // ถ้าไม่มี % และยังไม่ครบเงื่อนไข อาจจะกำลังเริ่มเตรียมการ
+                       console.log('[Status] กำลังรอการตอบสนองหรือรูปภาพกำลัง Render...');
+                       chrome.runtime.sendMessage({ action: 'updateStatus', message: `กำลังเตรียมการ...` });
                   }
              }
         } else {
-             console.log('[Status] ไม่พบ Tile ใดๆ ในรายการ...');
+             console.log('[Status] ไม่พบรายการใหม่ใน virtuoso-item-list...');
         }
 
         attempts++;
