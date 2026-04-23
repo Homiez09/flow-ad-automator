@@ -42,6 +42,9 @@ The extension executes a coordinated two-phase process:
     *   Injects the final video prompt and waits for the user to manually trigger (to save credits).
 
 ## Development Conventions
+- **Prompt Synchronization:** The file `prompt_mappings.csv` serves as the source of truth for UI labels (Thai) and their corresponding English prompt mappings.
+    - Whenever a prompt or UI label is updated in `popup.html` or `popup.js`, the `prompt_mappings.csv` MUST be updated accordingly.
+    - If the user modifies `prompt_mappings.csv`, the agent must read the file and update the extension code to reflect the new mappings.
 - **Git Requirement:** Every single file modification MUST be followed by a `git commit` with a concise, descriptive message.
 - **Robust Selectors:** Prefer ARIA attributes (like `aria-controls` suffixes) over unstable CSS classes or IDs.
 - **Event Simulation:** Use `PointerEvent` (`pointerdown`/`pointerup`) in conjunction with `MouseEvent` to ensure clicks are registered by React/Radix UI.
