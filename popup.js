@@ -27,7 +27,9 @@ document.addEventListener('DOMContentLoaded', () => {
       `Overall Tone and Mood: ${formData.voice}.`
     ];
 
-    if (formData.modelGender !== 'none') {
+    if (formData.modelGender === 'custom character') {
+      imagePromptParts.push(`The scene features the character provided in the reference image interacting with the product naturally, enhancing the premium feel.`);
+    } else if (formData.modelGender !== 'none') {
       imagePromptParts.push(`The scene features a ${formData.modelGender} interacting with the product naturally, enhancing the premium feel.`);
     }
 
@@ -46,7 +48,9 @@ document.addEventListener('DOMContentLoaded', () => {
       `Camera Work and Composition: ${formData.cameraAngle}.`
     ];
 
-    if (formData.modelGender !== 'none') {
+    if (formData.modelGender === 'custom character') {
+      videoPromptParts.push(`Talent/Model: The scene features the custom character from the reference image interacting with the product naturally, maintaining perfect consistency.`);
+    } else if (formData.modelGender !== 'none') {
       videoPromptParts.push(`Talent/Model: The scene features a ${formData.modelGender} interacting with the product naturally, maintaining consistency with the reference image.`);
     }
 

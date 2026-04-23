@@ -28,11 +28,12 @@
 
       <div class="form-row">
         <div class="form-group half">
-          <label for="modelGender">นางแบบ/นายแบบ</label>
+          <label for="modelGender">นางแบบ/นายแบบ/ตัวละคร</label>
           <select id="modelGender">
             <option value="none">ไม่มี (เน้นแค่สินค้า)</option>
             <option value="handsome male">นายแบบ (ชาย)</option>
             <option value="beautiful female">นางแบบ (หญิง)</option>
+            <option value="custom character">ตัวละครของฉัน (อัปโหลดเอง)</option>
           </select>
         </div>
         <div class="form-group half">
@@ -48,15 +49,14 @@
 
       <div class="form-row">
         <div class="form-group half">
-          <label for="aspectRatio">สัดส่วนภาพ</label>
+          <label for="aspectRatio">สัดส่วนภาพ (สำหรับวิดีโอ)</label>
           <select id="aspectRatio">
-            <option value="16:9">16:9 (แนวนอน)</option>
-            <option value="9:16">9:16 (แนวตั้ง)</option>
-            <option value="1:1">1:1 (จัตุรัส)</option>
+            <option value="portrait">9:16 (แนวตั้ง)</option>
+            <option value="landscape">16:9 (แนวนอน)</option>
           </select>
         </div>
         <div class="form-group half">
-          <label for="numClips">จำนวนคลิป</label>
+          <label for="numClips">จำนวนคลิป (สำหรับวิดีโอ)</label>
           <input type="number" id="numClips" value="1" min="1" max="4">
         </div>
       </div>
