@@ -10,15 +10,30 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // จัดการการแสดงผลช่องระบุฉากหลังเอง
+  const backgroundSelect = document.getElementById('background');
+  const customBackgroundInput = document.getElementById('customBackground');
+  
+  backgroundSelect.addEventListener('change', () => {
+    if (backgroundSelect.value === 'other') {
+      customBackgroundInput.style.display = 'block';
+    } else {
+      customBackgroundInput.style.display = 'none';
+    }
+  });
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     statusDiv.textContent = '';
     statusDiv.className = '';
 
     // Gather form data
+    const backgroundValue = backgroundSelect.value === 'other' ? customBackgroundInput.value : backgroundSelect.value;
+    
     const formData = {
       productName: document.getElementById('productName').value,
       style: document.getElementById('style').value,
+      background: backgroundValue,
       modelGender: document.getElementById('modelGender').value,
       voice: document.getElementById('voice').value,
       aspectRatio: document.getElementById('aspectRatio').value,
@@ -32,6 +47,7 @@ document.addEventListener('DOMContentLoaded', () => {
       `High quality still image generation.`,
       `Subject: A product called "${formData.productName}".`,
       `Visual Style and Lighting: ${formData.style}.`,
+      `Setting/Background: ${formData.background}.`,
       `Overall Tone and Mood: ${formData.voice}.`
     ];
 
@@ -52,6 +68,7 @@ document.addEventListener('DOMContentLoaded', () => {
       `Generate a highly detailed, premium-quality commercial video advertisement using the provided reference image.`,
       `Product Name: "${formData.productName}".`,
       `Visual Style and Lighting: ${formData.style}.`,
+      `Setting/Background: ${formData.background}.`,
       `Overall Tone and Mood: ${formData.voice}.`,
       `Camera Work and Composition: ${formData.cameraAngle}.`
     ];

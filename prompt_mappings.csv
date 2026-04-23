@@ -1,0 +1,23 @@
+Category,Label (Thai),Prompt Mapping (English)
+Style,Photorealistic,ultra-realistic lifelike photography
+Style,Cinematic,"highly cinematic, blockbuster commercial style"
+Style,3D Animation,high-quality 3D CGI animation
+Style,Minimalist,"clean, modern, minimalist studio lighting"
+Style,Stop Motion,stop motion animation style
+Background,Beautiful Scenery,natural landscape with beautiful scenery
+Background,Modern Interior,luxurious modern interior
+Background,Urban City,bustling urban city street
+Background,Clean White,clean studio white background
+Model,นางแบบ (หญิง),beautiful female
+Model,นายแบบ (ชาย),handsome male
+Model,ตัวละครของฉัน,custom character from reference
+Tone,ปกติ (Professional),neutral and professional
+Tone,ดุดัน/น่าค้นหา (Dramatic),dramatic and moody
+Tone,สนุกสนาน/ร่าเริง (Energetic),"bright, energetic, and joyful"
+Tone,หรูหรา (Elegant),"soft, calm, and elegant"
+Camera,Dynamic,"dynamic tracking shot, varied angles"
+Camera,Close-up,"extreme close-up, macro shot capturing details"
+Camera,Wide Shot,"epic wide establishing shot"
+Camera,Panning,smooth slow panning shot
+Camera,Drone / Aerial,aerial drone shot looking down
+Technical,High Quality,"8k resolution, masterpiece commercial quality"
