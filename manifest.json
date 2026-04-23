@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Google Labs Flow Ad Automator",
-  "version": "1.0",
+  "version": "1.1.0",
   "description": "Automates video ad generation prompts for Google Labs Flow.",
   "permissions": [
     "activeTab",

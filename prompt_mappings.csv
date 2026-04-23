@@ -1,27 +1,27 @@
 ﻿Category,Label (Thai/English),Prompt Mapping (English)
-Style,Photorealistic,ultra-realistic lifelike photography
-Style,Cinematic,"highly cinematic, blockbuster commercial style"
-Style,3D Animation,high-quality 3D CGI animation
-Style,Minimalist Studio,"clean, modern, minimalist studio lighting"
-Style,Stop Motion,stop motion animation style
-Background,Minimalist Podium,"minimalist product podium with soft shadows and elegant studio lighting"
-Background,Premium Interior,"luxurious modern interior with high-end furniture and soft morning sunlight"
-Background,Urban Lifestyle,"vibrant urban city street with blurred bokeh lights and neon signs"
-Background,Natural & Eco,"lush natural landscape with soft sunlight filtered through leaves"
-Background,Color Blocking,solid vibrant color background with sharp artistic shadows
-Background,Modern Industrial,modern clean industrial loft with concrete walls and large windows
-Model,Female Model,beautiful female
-Model,Male Model,handsome male
-Model,Custom Character,custom character from reference
-Action,Presenting,"holding and showing the product towards the camera with a confident smile"
-Action,Using Product,interacting and using the product naturally in daily life
-Action,Eye Contact,"smiling warmly and making eye contact with the camera while holding the product"
-Tone,Professional,"professional, trustworthy, and clean corporate style"
-Tone,Luxury,"luxurious, elegant, and sophisticated high-end aesthetic"
-Tone,Vibrant,"vibrant, energetic, and youthful lifestyle vibe"
-Tone,Dramatic,"moody, dramatic, and cinematic with high contrast lighting"
-Camera,Dynamic,"dynamic tracking shot focusing on the product, cinematic energy"
-Camera,Elegant Pan,"smooth slow-motion panning across the product, elegant reveal"
-Camera,Macro Close-up,extreme close-up macro shot capturing product texture
+Style,Photorealistic (สมจริง),ultra-realistic lifelike photography
+Style,Cinematic (ภาพยนตร์),"highly cinematic, blockbuster commercial style"
+Style,3D Animation (แอนิเมชัน 3 มิติ),high-quality 3D CGI animation
+Style,Minimalist Studio (มินิมอล/สตูดิโอ),"clean, modern, minimalist studio lighting"
+Style,Stop Motion (สต็อปโมชัน),stop motion animation style
+Background,Minimalist Podium (แท่นวางสินค้า),"minimalist product podium with soft shadows and elegant studio lighting"
+Background,Premium Interior (ภายในหรูหรา),"luxurious modern interior with high-end furniture and soft morning sunlight"
+Background,Urban Lifestyle (ในเมือง/แสงสี),"vibrant urban city street with blurred bokeh lights and neon signs"
+Background,Natural & Eco (ธรรมชาติ),"lush natural landscape with soft sunlight filtered through leaves"
+Background,Color Blocking (พื้นหลังสีสด),solid vibrant color background with sharp artistic shadows
+Background,Modern Industrial (สไตล์ลอฟท์),modern clean industrial loft with concrete walls and large windows
+Model,Female Model (หญิง),beautiful female
+Model,Male Model (ชาย),handsome male
+Model,Custom Character (ตัวละคร),custom character from reference
+Action,Presenting (ถือโชว์),"holding and showing the product towards the camera with a confident smile"
+Action,Using Product (ใช้งานจริง),interacting and using the product naturally in daily life
+Action,Eye Contact (สบตาผู้ชม),"smiling warmly and making eye contact with the camera while holding the product"
+Tone,Professional (ดูน่าเชื่อถือ),"professional, trustworthy, and clean corporate style"
+Tone,Luxury (หรูหรา),"luxurious, elegant, and sophisticated high-end aesthetic"
+Tone,Vibrant (สดใส/วัยรุ่น),"vibrant, energetic, and youthful lifestyle vibe"
+Tone,Dramatic (ดุดัน/จริงจัง),"moody, dramatic, and cinematic with high contrast lighting"
+Camera,Dynamic (มีพลัง),"dynamic tracking shot focusing on the product, cinematic energy"
+Camera,Elegant Pan (แพนหรูๆ),"smooth slow-motion panning across the product, elegant reveal"
+Camera,Macro Close-up (เจาะรายละเอียด),extreme close-up macro shot capturing product texture
 Technical,High Quality,"8k resolution, photorealistic, sharp focus, masterpiece visuals"
 Auto-Script,Thai Generation,"Randomized Thai marketing slogan based on Product Name if empty"
