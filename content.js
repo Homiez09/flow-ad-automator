@@ -84,12 +84,15 @@ function findElementByAriaControlsIncludes(substring) {
     const elements = document.querySelectorAll('[aria-controls]');
     for (let el of elements) {
         const ariaValue = el.getAttribute('aria-controls');
-        // ใช้การเช็คว่า "ลงท้ายด้วย" substring เพื่อป้องกันการจับ PORTRAIT_3_4 แทน PORTRAIT เฉยๆ
-        // หรือเช็คว่ามี substring อยู่เดี่ยวๆ (เช่น -content-PORTRAIT ไม่มีอะไรต่อท้าย)
-        if (ariaValue === substring || ariaValue.endsWith(substring)) {
+        // ใช้ Regex เพื่อเช็คว่ามีคำนี้อยู่ท้ายสุด หรือตามด้วย space (เผื่อมีหลาย class/id)
+        // ป้องกันการจับ PORTRAIT_3_4 ด้วยคำว่า PORTRAIT เพราะ _ ไม่ใช่จุดสิ้นสุด
+        const regex = new RegExp(substring + "(\\s|$)");
+        if (ariaValue.match(regex)) {
+            console.log(`Found match for ${substring}:`, ariaValue);
             return el;
         }
     }
+    console.warn(`Could not find element with aria-controls ending with: ${substring}`);
     return null;
 }
 
