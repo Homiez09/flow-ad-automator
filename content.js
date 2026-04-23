@@ -176,31 +176,25 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
 
     await pressEnter(editor);
 
-    // ==== PHASE 2: WAIT & ANIMATE ====
-    console.log('--- PHASE 2: รอรูปสร้างเสร็จ (รัวๆ ผ่าน Virtuoso List) ---');
+    // ==== PHASE 2: MONITOR PROGRESS ====
+    console.log('--- PHASE 2: กำลังติดตามสถานะการสร้างรูปภาพ ---');
     
-    let generatedImageTile = null;
+    let isGenerationComplete = false;
     let attempts = 0;
-    const MAX_ATTEMPTS = 300; // รอสูงสุด 5 นาที
+    const MAX_ATTEMPTS = 600; // ติดตามสูงสุด 10 นาที (รัวๆ ทุก 1 วิ)
 
-    while (!generatedImageTile && attempts < MAX_ATTEMPTS) {
+    while (!isGenerationComplete && attempts < MAX_ATTEMPTS) {
         await delay(1000); 
         
-        // 1. เข้าถึงรายการหลัก
         const virtuosoList = document.querySelector('div[data-testid="virtuoso-item-list"]');
         if (!virtuosoList) {
-             console.log('ยังไม่พบ virtuoso-item-list...');
              attempts++;
              continue;
         }
 
-        // 2. หาก้อนล่าสุด (แถวสุดท้ายที่เพิ่มเข้ามา)
         const allRows = virtuosoList.querySelectorAll('div[data-index]');
         if (allRows.length > 0) {
              const latestRow = allRows[allRows.length - 1];
-             
-             // 3. เจาะเข้าไปในชั้นห่อหุ้มก่อนถึงการ์ด (div ที่มี style กำหนดขนาด)
-             // และหา tile ที่มี data-tile-id
              const tileWrappers = latestRow.querySelectorAll('div[style*="height"]');
              let targetTile = null;
              
@@ -208,117 +202,51 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
                  const tile = wrapper.querySelector('div[data-tile-id]');
                  if (tile) {
                      targetTile = tile;
-                     break; // โฟกัสใบแรกในแถวใหม่
+                     break; 
                  }
              }
 
              if (targetTile) {
                  const tileText = targetTile.innerText || targetTile.textContent || "";
                  
-                 // 4. ตรวจสอบเปอร์เซ็นต์โหลด
+                 // ดักจับเปอร์เซ็นต์ (เช่น 99%)
                  const percentMatch = tileText.match(/(\d+)\s*%/);
                  if (percentMatch) {
                       const progress = percentMatch[0];
-                      console.log(`กำลังสร้าง... ${progress}`);
+                      console.log(`[Progress] กำลังสร้าง: ${progress}`);
                       chrome.runtime.sendMessage({ action: 'updateStatus', message: `กำลังสร้างรูปภาพ: ${progress}` });
                       attempts++;
                       continue;
                  }
 
-                 // 5. เช็คสถานะล้มเหลว
                  if (tileText.includes('ล้มเหลว')) {
+                      console.log('[Status] การสร้างล้มเหลว');
                       chrome.runtime.sendMessage({ action: 'updateStatus', message: `การสร้างภาพล้มเหลว!` });
                       return false;
                  }
 
-                 // 6. ตรวจสอบว่าเสร็จจริง (รูปขึ้น และมีปุ่มเมนู)
+                 // ตรวจสอบว่ารูปภาพปรากฏขึ้นมาจริงหรือยัง (ตัวบ่งบอกว่า 100% และเสร็จสิ้น)
                  const img = targetTile.querySelector('img');
                  const menuWrapper = targetTile.querySelector('.sc-1046f06c-0');
                  
                  if (img && menuWrapper) {
-                      console.log('พบรูปภาพและเมนูแล้ว! (เสร็จ 100%)');
-                      chrome.runtime.sendMessage({ action: 'updateStatus', message: `รูปภาพพร้อมแล้ว! กำลังเตรียมทำภาพเคลื่อนไหว...` });
-                      generatedImageTile = targetTile;
+                      console.log('[Status] สร้างรูปภาพเสร็จสมบูรณ์ 100%');
+                      chrome.runtime.sendMessage({ action: 'updateStatus', message: `สร้างรูปเสร็จแล้ว! พร้อมใช้งาน` });
+                      isGenerationComplete = true;
                       break;
-                 } else {
-                      console.log('ตรวจสอบสถานะ: รอรูปภาพหรือปุ่มเมนู Render...');
                  }
              }
         }
         attempts++;
     }
 
-    if (!generatedImageTile) {
-        alert('รอนานเกินไป ระบบหาไม่เจอ');
+    if (!isGenerationComplete) {
+        console.log('[Timeout] ติดตามผลนานเกินไป');
         return false;
     }
 
-    console.log('กำลังเปิดเมนู 3 จุด...');
-    // พยายาม Hover และคลิกจนกว่าเมนูจะโผล่
-    let animateBtn = null;
-    for (let i = 0; i < 10; i++) {
-        generatedImageTile.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-        const menuTrigger = generatedImageTile.querySelector('.sc-1046f06c-2') || generatedImageTile.querySelector('.sc-1046f06c-0 > div:last-child');
-        
-        if (menuTrigger) {
-            await simulateClick(menuTrigger);
-            await delay(800); // รอเมนูเด้ง (Portal)
-
-            // ค้นหาปุ่ม "ทำให้เป็นภาพเคลื่อนไหว" ทั่วทั้ง body เพราะมันเป็น Portal
-            const allPossibleItems = document.querySelectorAll('[role="menuitem"], button, div');
-            for (let item of allPossibleItems) {
-                if (item.textContent && item.textContent.trim() === 'ทำให้เป็นภาพเคลื่อนไหว') {
-                    animateBtn = item;
-                    break;
-                }
-            }
-        }
-        
-        if (animateBtn) break;
-        console.log('ยังไม่เจอเมนู "ทำให้เป็นภาพเคลื่อนไหว" พยายามคลิกใหม่...');
-        await delay(500);
-    }
-
-    if (animateBtn) {
-        await simulateClick(animateBtn);
-        console.log('คลิก "ทำให้เป็นภาพเคลื่อนไหว" สำเร็จ!');
-        await delay(2000); 
-    } else {
-         alert('หาปุ่ม "ทำให้เป็นภาพเคลื่อนไหว" ไม่พบจริงๆ ครับ กรุณากดด้วยตัวเอง');
-         return false;
-    }
-
-    // ==== PHASE 3: CREATE VIDEO ====
-    console.log('--- PHASE 3: ตั้งค่าวิดีโอและวาง Prompt ---');
-    await openMenu();
-    
-    // เลือกแท็บวิดีโอ
-    const videoTab = findElementByAriaControlsExactSuffix('-content-VIDEO');
-    await simulateClick(videoTab);
-
-    // เลือกสัดส่วนภาพ
-    let targetRatioId = settings.aspectRatio === 'landscape' ? '-content-LANDSCAPE' : '-content-PORTRAIT';
-    const ratioBtn = findElementByAriaControlsExactSuffix(targetRatioId);
-    // หาแนวนอน/แนวตั้ง ไม่เจอ ให้ลองหาตัวที่คล้ายๆ กัน
-    await simulateClick(ratioBtn);
-
-    // เลือกจำนวนคลิป
-    const targetClipId = `-content-${settings.numClips}`;
-    const clipBtn = findElementByAriaControlsExactSuffix(targetClipId);
-    await simulateClick(clipBtn);
-
-    // ปิดเมนู
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
-    await delay(600);
-
-    // ใส่ Prompt วิดีโอ
-    await pasteTextToSlate(editor, videoPrompt);
-    console.log('วาง Prompt วิดีโอสำเร็จ! รอกด Enter เพื่อเซฟเครดิต');
-    
-    // (คอมเมนต์ไว้เหมือนเดิม ไม่ให้กด Enter)
-    // await pressEnter(editor);
-
-    console.log('🎉 Automation สำเร็จครบถ้วน!');
+    // หยุดการทำงานเพียงเท่านี้ (ไม่กดปุ่ม "ทำให้เป็นภาพเคลื่อนไหว" ตามคำขอ)
+    console.log('--- สิ้นสุดการทำงานอัตโนมัติ (แสดง Progress เรียบร้อย) ---');
     return true;
 
   } catch (err) {
