@@ -20,6 +20,14 @@ This project is a Chrome Extension (Manifest V3) designed to automate video ad g
   - Tiles: Generated content tiles are tracked via `div[data-tile-id]`.
 
 ## Development Guidelines
-- **Git Commit Rule:** After *every* file modification in this repository, you MUST automatically run the `git commit` command (using the terminal or git tools) with a meaningful commit message describing the changes.
-- Always test DOM selector queries directly against the target site as class names and attributes can vary.
-- UI messaging and form labels are primarily in Thai. New user-facing strings or explanatory comments should be consistent with the existing language format.
+- **Git Commit Rule:** After *every* file modification in this repository, you MUST automatically run the `git commit` command with a meaningful commit message.
+- **Workflow (Git Flow):**
+    - **Feature Development:** When asked to create a new feature, start by creating and switching to a branch named `feature/<feature-name>` from `develop`.
+    - **Release Process:** When a set of features is ready for release:
+        1. Create a `release/<version>` branch from `develop`.
+        2. Update version numbers in relevant files (e.g., `manifest.json`).
+        3. Merge `release/*` into `main` and `develop`.
+        4. Create a Git tag on `main` with the version name (e.g., `v1.0.0`).
+- **Versioning Strategy:** You (the Agent) are responsible for maintaining the version number. Follow Semantic Versioning (Major.Minor.Patch).
+- Always test DOM selector queries directly against the target site.
+- UI messaging is in Thai; logic and prompts are in English.

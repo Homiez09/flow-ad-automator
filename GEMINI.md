@@ -50,3 +50,12 @@ The extension executes a coordinated two-phase process:
 - **Event Simulation:** Use `PointerEvent` (`pointerdown`/`pointerup`) in conjunction with `MouseEvent` to ensure clicks are registered by React/Radix UI.
 - **Language Policy:** User-facing UI and status messages are in **Thai**. Logic, comments, and AI prompts are in **English**.
 - **Dynamic Injection:** The `popup.js` includes logic to auto-inject `content.js` if the connection is lost, reducing the need for manual page refreshes during development.
+
+## Versioning & Workflow
+- **Version Control:** This project follows Semantic Versioning (SemVer). The current baseline is **1.0.0**.
+- **Git Flow:**
+    - **`main`:** Stable production-ready code. Only updated via release branches.
+    - **`develop`:** Integration branch for features.
+    - **`feature/*`:** New features are developed in dedicated branches off `develop`.
+    - **`release/*`:** Used to prepare for a new production release. Version numbers are incremented here.
+- **Automated Tagging:** Every release is accompanied by a Git tag (e.g., `v1.0.0`). The AI Agent is responsible for determining the next version number and creating the tag.
