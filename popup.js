@@ -67,20 +67,20 @@ document.addEventListener('DOMContentLoaded', () => {
       `Visual Style: ${formData.style}.`,
       `Environment: ${formData.background}.`,
       `Atmosphere: ${formData.voice}, professional studio-grade lighting, cinematic color grading.`,
-      `Technical: 8k resolution, photorealistic, sharp focus, subsurface scattering for skin, soft shadows.`
+      `Technical: photorealistic, sharp focus, refined textures, subsurface scattering for skin, soft shadows.`
     ];
 
     if (formData.modelGender === 'custom character') {
       imagePromptParts[1] = `Subject: The specific character provided in the reference image ${formData.modelAction}.`;
     }
 
-    // 2. Construct Pro-Grade Video Prompt (with Thai Script)
+    // 2. Construct Pro-Grade Video Prompt (with refined Script inclusion)
     let videoPromptParts = [
-      `Cinematic commercial video ad with professional motion design.`,
+      `Cinematic commercial video ad with professional motion design, masterpiece visuals.`,
       `Action: The ${formData.modelGender} is ${formData.modelAction} with premium fluid movement.`,
       `Camera: ${formData.cameraAngle}, smooth and controlled cinematography.`,
-      `Narration/Script (Thai): "${formData.script}".`,
-      `Quality: Ultra-detailed textures, blockbuster ad production quality, 8k resolution, masterpiece visuals.`
+      `Production: Ultra-detailed textures, blockbuster ad production quality, cinematic lighting.`,
+      `Voiceover context: The scene conveys a professional Thai message: "${formData.script}".`
     ];
 
     if (formData.modelGender === 'custom character') {
