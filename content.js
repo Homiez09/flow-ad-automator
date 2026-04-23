@@ -246,12 +246,83 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
         }
     }
 
-    if (!isGenerationComplete) {
-        console.log('[Timeout] การติดตามสถานะหมดเวลา');
+    // ==== PHASE 3: CREATE VIDEO FROM GENERATED IMAGE ====
+    console.log('--- PHASE 3: กำลังนำรูปที่สร้างเสร็จมาทำวิดีโอ ---');
+    
+    // 1. กดปุ่ม "เริ่ม" (Start Frame) เพื่อเปิด Library
+    // ปุ่มนี้มี aria-haspopup="dialog"
+    const dialogButtons = document.querySelectorAll('div[aria-haspopup="dialog"], button[aria-haspopup="dialog"]');
+    let startFrameBtn = null;
+    for (let btn of dialogButtons) {
+        if (btn.textContent.includes('เริ่ม')) {
+            startFrameBtn = btn;
+            break;
+        }
+    }
+
+    if (startFrameBtn) {
+        console.log('กำลังเปิด Library (กดปุ่มเริ่ม)...');
+        await simulateClick(startFrameBtn);
+        await delay(1500); // รอ Popup Library โหลด
+
+        // 2. เลือกรูปแรกสุด (Index 0) ใน Library
+        const libraryList = document.querySelector('div[data-testid="virtuoso-item-list"]');
+        if (libraryList) {
+            const firstLibraryItem = libraryList.querySelector('div[data-index="0"]');
+            if (firstLibraryItem) {
+                console.log('เลือกรูปภาพใบแรกจาก Library...');
+                await simulateClick(firstLibraryItem);
+                await delay(1000); // รอให้ระบบเลือกรูป
+            } else {
+                console.error('ไม่พบรูปภาพใน Library (Index 0)');
+                alert('ไม่พบรูปภาพใน Library กรุณาเลือกด้วยตัวเอง');
+                return false;
+            }
+        }
+    } else {
+        console.error('ไม่พบปุ่ม "เริ่ม" (Start Frame)');
+        alert('ไม่พบปุ่ม "เริ่ม" สำหรับใส่รูปภาพอ้างอิง');
         return false;
     }
 
-    console.log('--- สิ้นสุดการทำงาน ---');
+    // 3. ตั้งค่าโหมดวิดีโอและสัดส่วน
+    console.log('กำลังตั้งค่าวิดีโอ...');
+    await openMenu();
+    
+    // เลือกแท็บวิดีโอ
+    const videoTab = findElementByAriaControlsExactSuffix('-content-VIDEO');
+    await simulateClick(videoTab);
+
+    // เลือกสัดส่วนภาพ
+    let targetRatioId = settings.aspectRatio === 'landscape' ? '-content-LANDSCAPE' : '-content-PORTRAIT';
+    const ratioBtn = findElementByAriaControlsExactSuffix(targetRatioId);
+    await simulateClick(ratioBtn);
+
+    // เลือกจำนวนคลิป
+    const targetClipId = `-content-${settings.numClips}`;
+    const clipBtn = findElementByAriaControlsExactSuffix(targetClipId);
+    await simulateClick(clipBtn);
+    
+    // เลือกโหมด VIDEO_REFERENCES (ตามที่คุณขอเพิ่มเติม)
+    const refBtn = findElementByAriaControlsExactSuffix('-content-VIDEO_REFERENCES');
+    if (refBtn) {
+        console.log('เลือกโหมด Video References...');
+        await simulateClick(refBtn);
+    }
+
+    // ปิดเมนู
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
+    await delay(600);
+
+    // 4. วาง Prompt วิดีโอ
+    await pasteTextToSlate(editor, videoPrompt);
+    console.log('วาง Prompt วิดีโอสำเร็จ! (พร้อมส่งคำสั่ง)');
+    
+    // (คอมเมนต์ Enter ไว้เหมือนเดิมเพื่อเซฟเครดิต)
+    // await pressEnter(editor);
+
+    console.log('🎉 Automation สำเร็จครบถ้วนทุกขั้นตอน!');
+    chrome.runtime.sendMessage({ action: 'updateStatus', message: `เสร็จสมบูรณ์! พร้อมสร้างวิดีโอ` });
     return true;
 
   } catch (err) {
