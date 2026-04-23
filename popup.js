@@ -2,6 +2,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const form = document.getElementById('adForm');
   const statusDiv = document.getElementById('status');
 
+  // ดักฟังข้อความจาก Content Script
+  chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+    if (request.action === 'updateStatus') {
+      statusDiv.textContent = request.message;
+      statusDiv.className = ''; // ล้างคลาส error
+    }
+  });
+
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     statusDiv.textContent = '';

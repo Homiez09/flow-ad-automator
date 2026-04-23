@@ -197,19 +197,24 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
                  // เช็คเปอร์เซ็นต์แบบละเอียด (รัวๆ)
                  const percentMatch = tileText.match(/(\d+)\s*%/);
                  if (percentMatch) {
-                      console.log(`กำลังสร้าง... ${percentMatch[0]}`);
+                      const currentProgress = percentMatch[0];
+                      console.log(`กำลังสร้าง... ${currentProgress}`);
+                      // ส่งสถานะกลับไปที่ Popup
+                      chrome.runtime.sendMessage({ action: 'updateStatus', message: `กำลังสร้างรูปภาพ: ${currentProgress}` });
                       attempts++;
                       continue;
                  }
                  
-                 // เช็คว่ามีตัวบ่งชี้การโหลดอื่นๆ ไหม (เช่น class ที่แสดงแอนิเมชันโหลด)
+                 // เช็คว่ามีตัวบ่งชี้การโหลดอื่นๆ ไหม
                  if (firstTile.querySelector('.sc-7a78fdd8-4') || firstTile.querySelector('.sc-55ebc859-0')) {
                       console.log('พบ Loading Indicator... รอสักครู่');
+                      chrome.runtime.sendMessage({ action: 'updateStatus', message: `กำลังรอการตอบสนองจากเซิร์ฟเวอร์...` });
                       attempts++;
                       continue;
                  }
 
                  if (tileText.includes('ล้มเหลว')) {
+                      chrome.runtime.sendMessage({ action: 'updateStatus', message: `การสร้างภาพล้มเหลว!` });
                       alert('การสร้างภาพล้มเหลว');
                       return false;
                  }
@@ -217,7 +222,8 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
                  // ตรวจสอบความพร้อมของเมนู 3 จุด
                  const menuWrapper = firstTile.querySelector('.sc-1046f06c-0');
                  if (menuWrapper && firstTile.querySelector('img')) {
-                      console.log('รูปภาพโหลดเสร็จสมบูรณ์ (100%) และพบเมนูเตรียมพร้อม');
+                      console.log('รูปภาพโหลดเสร็จสมบูรณ์ (100%)');
+                      chrome.runtime.sendMessage({ action: 'updateStatus', message: `รูปภาพเสร็จแล้ว! กำลังนำเข้าแชท...` });
                       generatedImageTile = firstTile;
                       break;
                  }
