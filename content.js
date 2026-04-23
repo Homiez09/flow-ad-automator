@@ -274,31 +274,17 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
     if (startFrameBtn) {
         console.log('พบปุ่ม "เริ่ม" แล้ว! กำลังเปิด Library...', startFrameBtn);
         await simulateClick(startFrameBtn);
-        console.log('รอ 3 วินาทีเพื่อให้ Library โหลดรูปภาพ...');
-        await delay(3000); // เพิ่มเวลารอตามที่คุณขอ (3s)
-
-        // 2. เลือกรูปแรกสุด (Index 0) ใน Library
-        // เราจะค้นหา virtuoso-item-list ที่อยู่ใน Dialog/Popup
-        const libraryList = document.querySelector('div[role="dialog"] div[data-testid="virtuoso-item-list"], div[data-testid="virtuoso-item-list"]');
         
-        if (libraryList) {
-            console.log('พบ Library List แล้ว กำลังหาใบแรก (Index 0)...');
-            const firstLibraryItem = libraryList.querySelector('div[data-index="0"]');
-            
-            if (firstLibraryItem) {
-                console.log('พบรูปภาพใบแรก (Index 0)! กำลังคลิกเลือก...');
-                await simulateClick(firstLibraryItem);
-                await delay(1500); // รอให้ระบบประมวลผลการเลือกรูป
-            } else {
-                console.error('ไม่พบรูปภาพ Index 0 ใน Library');
-                alert('เปิดเมนูสำเร็จ แต่หารูปภาพ Index 0 ไม่เจอ กรุณาคลิกเลือกรูปที่ต้องการด้วยตัวเองครับ');
-                return false;
-            }
-        } else {
-            console.error('ไม่พบ virtuoso-item-list ใน Library');
-            alert('ไม่พบรายการรูปภาพใน Library กรุณาเลือกด้วยตัวเองครับ');
-            return false;
-        }
+        console.log('รอ 1.5 วินาที แล้วกด Enter เพื่อเลือกรูปล่าสุดอัตโนมัติ...');
+        await delay(1500); 
+
+        // จำลองการกด Enter บนหน้าต่างที่กำลังโฟกัส (ซึ่งควรจะเป็น Dialog)
+        const enterDown = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true });
+        const enterUp = new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true });
+        document.activeElement.dispatchEvent(enterDown);
+        document.activeElement.dispatchEvent(enterUp);
+        
+        await delay(1000); // รอให้รูปโหลดลงแชท
     } else {
         console.error('ไม่พบปุ่ม "เริ่ม" (Start Frame)');
         alert('ไม่พบปุ่ม "เริ่ม" สำหรับใส่รูปภาพอ้างอิง');
