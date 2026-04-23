@@ -64,10 +64,19 @@ async function openMenu() {
         // ถ้าหาไม่เจอ ให้ใช้ปุ่มที่มี aria-haspopup="menu" อันสุดท้ายแทน
         if (!settingsBtn) settingsBtn = allPopupButtons[allPopupButtons.length - 1];
 
+        console.log('พบปุ่มตั้งค่าแล้ว ทำการจำลองการคลิกแบบสมจริง...', settingsBtn);
+        // การคลิกปุ่มของ Radix UI หรือเว็บที่ซับซ้อน มักต้องจำลอง Event ให้เหมือนเมาส์จริงๆ
+        settingsBtn.focus();
+        settingsBtn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, view: window }));
+        settingsBtn.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window }));
+        settingsBtn.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, view: window }));
+        settingsBtn.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, view: window }));
         settingsBtn.click();
-        await delay(1200); // รอเมนูเด้ง
+        
+        await delay(1500); // รอเมนูเด้ง (เพิ่มเวลาเผื่อแอนิเมชัน)
         return true;
     }
+    console.error('ไม่พบปุ่มตั้งค่า (aria-haspopup="menu") ในหน้าเว็บ');
     return false;
 }
 
