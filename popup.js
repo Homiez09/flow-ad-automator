@@ -1,7 +1,9 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('adForm');
   const statusDiv = document.getElementById('status');
 
-  async function handleGeneration(type) {
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
     statusDiv.textContent = '';
     statusDiv.className = '';
 
@@ -17,57 +19,56 @@ document.addEventListener('DOMContentLoaded', () => {
       script: document.getElementById('script').value
     };
 
-    let promptParts = [];
-    
-    if (type === 'image') {
-      promptParts = [
-        `High quality still image generation.`,
-        `Subject: A product called "${formData.productName}".`,
-        `Visual Style and Lighting: ${formData.style}.`,
-        `Overall Tone and Mood: ${formData.voice}.`
-      ];
+    // 1. Construct Image Prompt
+    let imagePromptParts = [
+      `High quality still image generation.`,
+      `Subject: A product called "${formData.productName}".`,
+      `Visual Style and Lighting: ${formData.style}.`,
+      `Overall Tone and Mood: ${formData.voice}.`
+    ];
 
-      if (formData.modelGender !== 'none') {
-        promptParts.push(`The scene features a ${formData.modelGender} interacting with the product naturally, enhancing the premium feel.`);
-      }
-
-      if (formData.script.trim() !== '') {
-        promptParts.push(`Concept: "${formData.script}".`);
-      }
-      
-      promptParts.push(`Technical requirements: 8k resolution, masterpiece quality photography.`);
-      
-    } else if (type === 'video') {
-      promptParts = [
-        `Generate a highly detailed, premium-quality commercial video advertisement using the provided reference image.`,
-        `Product Name: "${formData.productName}".`,
-        `Visual Style and Lighting: ${formData.style}.`,
-        `Overall Tone and Mood: ${formData.voice}.`,
-        `Camera Work and Composition: ${formData.cameraAngle}.`
-      ];
-
-      if (formData.modelGender !== 'none') {
-        promptParts.push(`Talent/Model: The scene features a ${formData.modelGender} interacting with the product naturally, maintaining consistency with the reference image.`);
-      }
-
-      if (formData.script.trim() !== '') {
-        promptParts.push(`Narrative/Action: The visual sequence should represent the following concept or script: "${formData.script}". Ensure the pacing and visuals match this storyline perfectly.`);
-      }
-      
-      promptParts.push(`Technical requirements: 8k resolution, ultra-detailed textures, perfect color grading, cinematic motion, masterpiece commercial quality.`);
+    if (formData.modelGender !== 'none') {
+      imagePromptParts.push(`The scene features a ${formData.modelGender} interacting with the product naturally, enhancing the premium feel.`);
     }
 
-    const finalPrompt = promptParts.join(' ');
+    if (formData.script.trim() !== '') {
+      imagePromptParts.push(`Concept: "${formData.script}".`);
+    }
+    
+    imagePromptParts.push(`Technical requirements: 8k resolution, masterpiece quality photography.`);
+    
+    // 2. Construct Video Prompt
+    let videoPromptParts = [
+      `Generate a highly detailed, premium-quality commercial video advertisement using the provided reference image.`,
+      `Product Name: "${formData.productName}".`,
+      `Visual Style and Lighting: ${formData.style}.`,
+      `Overall Tone and Mood: ${formData.voice}.`,
+      `Camera Work and Composition: ${formData.cameraAngle}.`
+    ];
+
+    if (formData.modelGender !== 'none') {
+      videoPromptParts.push(`Talent/Model: The scene features a ${formData.modelGender} interacting with the product naturally, maintaining consistency with the reference image.`);
+    }
+
+    if (formData.script.trim() !== '') {
+      videoPromptParts.push(`Narrative/Action: The visual sequence should represent the following concept or script: "${formData.script}". Ensure the pacing and visuals match this storyline perfectly.`);
+    }
+    
+    videoPromptParts.push(`Technical requirements: 8k resolution, ultra-detailed textures, perfect color grading, cinematic motion, masterpiece commercial quality.`);
+
+    const finalImagePrompt = imagePromptParts.join(' ');
+    const finalVideoPrompt = videoPromptParts.join(' ');
     
     try {
-      await navigator.clipboard.writeText(finalPrompt);
+      await navigator.clipboard.writeText(finalVideoPrompt); // Copy video prompt to clipboard as fallback
     } catch (err) {
       console.warn('ไม่สามารถ Copy ลง Clipboard ได้:', err);
     }
 
     const messagePayload = {
-      action: type === 'image' ? 'generateImage' : 'generateVideo',
-      prompt: finalPrompt,
+      action: 'generateBoth',
+      imagePrompt: finalImagePrompt,
+      videoPrompt: finalVideoPrompt,
       settings: formData
     };
 
@@ -94,8 +95,5 @@ document.addEventListener('DOMContentLoaded', () => {
       statusDiv.className = 'error';
       console.error(err);
     }
-  }
-
-  document.getElementById('generateImageBtn').addEventListener('click', () => handleGeneration('image'));
-  document.getElementById('generateVideoBtn').addEventListener('click', () => handleGeneration('video'));
+  });
 });
