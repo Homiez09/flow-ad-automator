@@ -187,65 +187,56 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
         await delay(3000);
         console.log(`กำลังรอรูป... (${attempts + 1}/${MAX_ATTEMPTS})`);
         
-        const allTiles = document.querySelectorAll('div[data-tile-id]');
+        // หากล่องก้อนใหญ่ที่สุด (บรรจุรูปภาพ)
+        const allGrids = document.querySelectorAll('div[data-testid="virtuoso-item-list"] > div[data-index]');
         
-        // เช็คว่ามีกล่องผลลัพธ์ "ใหม่" เพิ่มขึ้นมาหรือยัง
-        if (allTiles.length > initialTileCount) {
-            // ดึงเฉพาะกล่องผลลัพธ์ที่เพิ่งสร้างใหม่ (อันที่ต่อจาก initialTileCount)
-            let isAllNewTilesFinished = true;
-            let targetTile = null;
+        // เช็คว่ามีก้อนใหม่เกิดขึ้นมาไหม
+        if (allGrids.length > 0) {
+             // เอาก้อนแรกสุดของอันล่าสุด (เพราะบางทีมีหลายก้อนในแชท)
+             const latestGrid = allGrids[allGrids.length - 1];
+             
+             // จาก HTML ที่ส่งมา รูปภาพแต่ละรูปจะอยู่ใน div > div > div[data-tile-id]
+             // เราจะเจาะเอารูปแรกสุดของก้อนนี้
+             const firstTile = latestGrid.querySelector('div[data-tile-id]');
+             
+             if (firstTile) {
+                 const tileText = firstTile.textContent || "";
+                 
+                 // เช็คว่ามี % ไหม (จาก HTML: <div class="sc-55ebc859-7 kAxcVK">53%</div>)
+                 if (tileText.match(/\d+%/)) {
+                      console.log('พบตัวเลข % แสดงว่ายังโหลดไม่เสร็จ...');
+                      attempts++;
+                      continue;
+                 }
+                 
+                 // เช็คว่าล้มเหลวไหม
+                 if (tileText.includes('ล้มเหลว')) {
+                      console.error('การสร้างภาพล้มเหลว');
+                      alert('การสร้างภาพล้มเหลว กรุณาลองใหม่อีกครั้ง');
+                      return false;
+                 }
 
-            for (let i = initialTileCount; i < allTiles.length; i++) {
-                const newTile = allTiles[i];
-                const tileText = newTile.textContent || "";
-                
-                // เช็คว่ามีตัวเลข % หรือยังโหลดอยู่
-                if (tileText.match(/\d+%/)) {
-                    console.log('พบตัวเลข % แสดงว่ายังโหลดไม่เสร็จ...');
-                    isAllNewTilesFinished = false;
-                    break;
-                }
+                 // ถ้ารูปโหลดเสร็จแล้ว
+                 console.log('รูปภาพแรกโหลดเสร็จแล้ว! เตรียมกดปุ่ม 3 จุด');
+                 
+                 // จำลอง Hover เพื่อให้ปุ่มโผล่
+                 firstTile.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, cancelable: true, view: window }));
+                 firstTile.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
+                 firstTile.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, cancelable: true, view: window }));
+                 await delay(800);
 
-                // เก็บ Tile แรกของชุดใหม่ไว้สำหรับกด
-                if (!targetTile && newTile.querySelector('img')) {
-                     targetTile = newTile;
-                }
-            }
-
-            if (isAllNewTilesFinished && targetTile) {
-                // จำลองเอาเมาส์ไปชี้ (Hover) ที่กล่องรูปภาพ เพื่อบังคับให้ปุ่ม 3 จุด (หรือเมนู) ปรากฏขึ้นมา
-                targetTile.dispatchEvent(new PointerEvent('pointerenter', { bubbles: true, cancelable: true, view: window }));
-                targetTile.dispatchEvent(new MouseEvent('mouseover', { bubbles: true, cancelable: true, view: window }));
-                targetTile.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true, cancelable: true, view: window }));
-                
-                await delay(500); // รอให้ UI วาดปุ่ม
-
-                // ถ้ารูปใหม่โหลดเสร็จหมดแล้ว จะมีภาพและปุ่ม 3 จุด
-                const menuWrapper = targetTile.querySelector('.sc-1046f06c-0');
-                if (menuWrapper) {
-                    // ปุ่ม 3 จุดมักจะโผล่มาเป็น div ลูกตัวสุดท้าย หรือตัวที่มี opacity เปลี่ยนไป
-                    // ลองหาคลาส -3 หรือดึงตัวลูกตัวสุดท้ายเลย
-                    const threeDotsBtn = menuWrapper.querySelector('.sc-1046f06c-3') || menuWrapper.lastElementChild;
-                    if (threeDotsBtn && threeDotsBtn.offsetParent !== null) { // เช็คว่ามองเห็นจริงไหม
-                        generatedImageContainer = threeDotsBtn;
-                        break;
-                    }
-                }
-                
-                // เผื่อว่าคลาส .sc-1046f06c-0 เปลี่ยนไป ลองหาแบบกว้างๆ
-                if (!generatedImageContainer) {
-                     const anyIcon = targetTile.querySelector('i.google-symbols, i.material-icons');
-                     if (anyIcon) {
-                         const parentBtn = anyIcon.closest('div[style*="opacity"], button');
-                         if (parentBtn) {
-                             generatedImageContainer = parentBtn;
-                             break;
-                         }
+                 // หาจุด 3 จุด (จากโค้ดคือ .sc-1046f06c-2 ddFjiJ ที่อยู่ข้างใน .sc-1046f06c-0 zTnBp)
+                 // ให้หา div กว้างๆ ก่อน
+                 const menuWrapper = firstTile.querySelector('.sc-1046f06c-0');
+                 if (menuWrapper) {
+                     // ดึงตัวที่ครอบปุ่ม 3 จุด 
+                     const threeDotsBtn = menuWrapper.querySelector('.sc-1046f06c-2') || menuWrapper.lastElementChild;
+                     if (threeDotsBtn) {
+                         generatedImageContainer = threeDotsBtn;
+                         break;
                      }
-                }
-            }
-        } else {
-             console.log('ยังไม่มีกล่องผลลัพธ์ใหม่โผล่ขึ้นมาในแชท...');
+                 }
+             }
         }
         attempts++;
     }
