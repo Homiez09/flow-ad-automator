@@ -90,6 +90,18 @@ function findElementByAriaControlsIncludes(substring) {
     return null;
 }
 
+async function simulateClick(element) {
+    if (!element) return;
+    console.log('Simulating click on:', element);
+    element.focus();
+    element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, view: window }));
+    element.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, view: window }));
+    element.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, view: window }));
+    element.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, cancelable: true, view: window }));
+    element.click();
+    await delay(500);
+}
+
 async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
   try {
     const editor = document.querySelector(SELECTORS.promptEditor);
@@ -104,15 +116,15 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
     
     // เลือกแท็บรูปภาพ
     const imageTab = findElementByAriaControlsIncludes('-content-IMAGE');
-    if (imageTab) { imageTab.click(); await delay(500); }
+    await simulateClick(imageTab);
 
     // เลือกสัดส่วน
     const portraitBtn = findElementByAriaControlsIncludes('-content-PORTRAIT');
-    if (portraitBtn) { portraitBtn.click(); await delay(400); }
+    await simulateClick(portraitBtn);
 
     // เลือก x1 เสมอสำหรับรูป
     const clip1Btn = findElementByAriaControlsIncludes('-content-1');
-    if (clip1Btn) { clip1Btn.click(); await delay(400); }
+    await simulateClick(clip1Btn);
 
     // ปิดเมนู
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
@@ -202,18 +214,18 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
     
     // เลือกแท็บวิดีโอ
     const videoTab = findElementByAriaControlsIncludes('-content-VIDEO');
-    if (videoTab) { videoTab.click(); await delay(500); }
+    await simulateClick(videoTab);
 
     // เลือกสัดส่วนภาพ
     let targetRatioId = settings.aspectRatio === 'landscape' ? '-content-LANDSCAPE' : '-content-PORTRAIT';
     const ratioBtn = findElementByAriaControlsIncludes(targetRatioId);
     // หาแนวนอน/แนวตั้ง ไม่เจอ ให้ลองหาตัวที่คล้ายๆ กัน
-    if (ratioBtn) { ratioBtn.click(); await delay(400); }
+    await simulateClick(ratioBtn);
 
     // เลือกจำนวนคลิป
     const targetClipId = `-content-${settings.numClips}`;
     const clipBtn = findElementByAriaControlsIncludes(targetClipId);
-    if (clipBtn) { clipBtn.click(); await delay(400); }
+    await simulateClick(clipBtn);
 
     // ปิดเมนู
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
