@@ -7,11 +7,6 @@ const SELECTORS = {
   settingsButton: 'button[aria-haspopup="menu"]',
 };
 
-const SELECTORS = {
-  promptEditor: 'div[data-slate-editor="true"][contenteditable="true"]',
-  settingsButton: 'button[aria-haspopup="menu"]',
-};
-
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === 'generateBoth') {
     console.log(`Flow Ad Automator: ได้รับคำสั่งเริ่มต้น Automation`, request);
