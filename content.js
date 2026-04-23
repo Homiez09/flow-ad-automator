@@ -151,16 +151,21 @@ async function injectAndGenerate(actionType, promptText, settings) {
     editor.focus();
     await delay(300);
 
-    // Uncommented to actually submit
-    const enterDown = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true });
-    const enterPress = new KeyboardEvent('keypress', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true });
-    const enterUp = new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true });
+    if (actionType === 'generateImage') {
+      // ปล่อยให้กด Enter ได้เลยสำหรับโหมดรูปภาพ (ฟรี)
+      const enterDown = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true });
+      const enterPress = new KeyboardEvent('keypress', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true });
+      const enterUp = new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, cancelable: true });
+      
+      editor.dispatchEvent(enterDown);
+      editor.dispatchEvent(enterPress);
+      editor.dispatchEvent(enterUp);
+      console.log(`Flow Ad Automator: ส่งคำสั่ง ${actionType} เรียบร้อย!`);
+    } else {
+      // โหมดวิดีโอ ให้รอคนกดเอง (เพื่อป้องกันเครดิตหมด)
+      console.log(`Flow Ad Automator: วาง Prompt สำหรับวิดีโอสำเร็จ (ข้ามการกด Enter เพื่อเซฟเครดิต)`);
+    }
     
-    editor.dispatchEvent(enterDown);
-    editor.dispatchEvent(enterPress);
-    editor.dispatchEvent(enterUp);
-    
-    console.log(`Flow Ad Automator: ส่งคำสั่ง ${actionType} เรียบร้อย!`);
     return true;
 
   } catch (err) {
