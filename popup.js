@@ -29,61 +29,62 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Gather form data
     const backgroundValue = backgroundSelect.value === 'other' ? customBackgroundInput.value : backgroundSelect.value;
+    const modelAction = document.getElementById('modelAction').value;
+    const productName = document.getElementById('productName').value;
+    let userScript = document.getElementById('script').value.trim();
+
+    // Auto-Script Generation in Thai if empty
+    if (userScript === '') {
+      const adSlogans = [
+        `สัมผัสประสบการณ์ใหม่กับ ${productName} ที่คุณต้องหลงรัก`,
+        `${productName} ตัวช่วยที่ตอบโจทย์ทุกไลฟ์สไตล์ของคุณ`,
+        `ยกระดับความมั่นใจในแบบที่เป็นคุณด้วย ${productName}`,
+        `ความลับของความดูดีที่ใครๆ ก็ทัก... ต้อง ${productName}`
+      ];
+      userScript = adSlogans[Math.floor(Math.random() * adSlogans.length)];
+      console.log('Auto-generated Thai Script:', userScript);
+    }
     
     const formData = {
-      productName: document.getElementById('productName').value,
+      productName: productName,
       style: document.getElementById('style').value,
       background: backgroundValue,
       modelGender: document.getElementById('modelGender').value,
+      modelAction: modelAction,
       voice: document.getElementById('voice').value,
       aspectRatio: document.getElementById('aspectRatio').value,
       numClips: document.getElementById('numClips').value,
       cameraAngle: document.getElementById('cameraAngle').value,
-      script: document.getElementById('script').value
+      script: userScript
     };
 
-    // 1. Construct Image Prompt
+    // 1. Construct Pro-Grade Image Prompt
     let imagePromptParts = [
-      `High quality still image generation.`,
-      `Subject: A product called "${formData.productName}".`,
-      `Visual Style and Lighting: ${formData.style}.`,
-      `Setting/Background: ${formData.background}.`,
-      `Overall Tone and Mood: ${formData.voice}.`
+      `High-end commercial advertisement photography, masterpiece quality.`,
+      `Subject: A ${formData.modelGender} ${formData.modelAction}.`,
+      `Product: The main focus is the "${formData.productName}" which is held clearly and prominently.`,
+      `Visual Style: ${formData.style}.`,
+      `Environment: ${formData.background}.`,
+      `Atmosphere: ${formData.voice}, professional studio-grade lighting, cinematic color grading.`,
+      `Technical: 8k resolution, photorealistic, sharp focus, subsurface scattering for skin, soft shadows.`
     ];
 
     if (formData.modelGender === 'custom character') {
-      imagePromptParts.push(`The scene features the character provided in the reference image holding and presenting the product naturally, making it the center of attention and enhancing the premium feel.`);
-    } else if (formData.modelGender !== 'none') {
-      imagePromptParts.push(`The scene features a ${formData.modelGender} holding and presenting the product naturally, making it the center of attention and enhancing the premium feel.`);
+      imagePromptParts[1] = `Subject: The specific character provided in the reference image ${formData.modelAction}.`;
     }
 
-    if (formData.script.trim() !== '') {
-      imagePromptParts.push(`Concept: "${formData.script}".`);
-    }
-    
-    imagePromptParts.push(`Technical requirements: 8k resolution, masterpiece quality photography.`);
-    
-    // 2. Construct Video Prompt
+    // 2. Construct Pro-Grade Video Prompt (with Thai Script)
     let videoPromptParts = [
-      `Generate a highly detailed, premium-quality commercial video advertisement using the provided reference image.`,
-      `Product Name: "${formData.productName}".`,
-      `Visual Style and Lighting: ${formData.style}.`,
-      `Setting/Background: ${formData.background}.`,
-      `Overall Tone and Mood: ${formData.voice}.`,
-      `Camera Work and Composition: ${formData.cameraAngle}.`
+      `Cinematic commercial video ad with professional motion design.`,
+      `Action: The ${formData.modelGender} is ${formData.modelAction} with premium fluid movement.`,
+      `Camera: ${formData.cameraAngle}, smooth and controlled cinematography.`,
+      `Narration/Script (Thai): "${formData.script}".`,
+      `Quality: Ultra-detailed textures, blockbuster ad production quality, 8k resolution, masterpiece visuals.`
     ];
 
     if (formData.modelGender === 'custom character') {
-      videoPromptParts.push(`Talent/Model: The scene features the custom character from the reference image interacting with the product naturally, maintaining perfect consistency.`);
-    } else if (formData.modelGender !== 'none') {
-      videoPromptParts.push(`Talent/Model: The scene features a ${formData.modelGender} interacting with the product naturally, maintaining consistency with the reference image.`);
+      videoPromptParts[1] = `Action: The custom character from the reference image is ${formData.modelAction} with premium fluid movement.`;
     }
-
-    if (formData.script.trim() !== '') {
-      videoPromptParts.push(`Narrative/Action: The visual sequence should represent the following concept or script: "${formData.script}". Ensure the pacing and visuals match this storyline perfectly.`);
-    }
-    
-    videoPromptParts.push(`Technical requirements: 8k resolution, ultra-detailed textures, perfect color grading, cinematic motion, masterpiece commercial quality.`);
 
     const finalImagePrompt = imagePromptParts.join(' ');
     const finalVideoPrompt = videoPromptParts.join(' ');

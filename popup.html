@@ -50,39 +50,46 @@
           </select>
         </div>
         <div class="form-group half">
-          <label for="voice">อารมณ์/โทนของภาพ (Mood & Tone)</label>
-          <select id="voice">
-            <option value="professional, trustworthy, and clean corporate style">Professional (เน้นความน่าเชื่อถือ/สะอาด)</option>
-            <option value="luxurious, elegant, and sophisticated high-end aesthetic">Luxury & Elegant (เน้นความหรูหรา/พรีเมียม)</option>
-            <option value="vibrant, energetic, and youthful lifestyle vibe">Vibrant & Youthful (เน้นความสดใส/วัยรุ่น)</option>
-            <option value="moody, dramatic, and cinematic with high contrast lighting">Dramatic & Bold (เน้นความดุดัน/คอนทราสต์สูง)</option>
+          <label for="modelAction">ท่าทางการนำเสนอ (Action)</label>
+          <select id="modelAction">
+            <option value="holding and showing the product towards the camera with a confident smile">ถือโชว์สินค้า (Presenting)</option>
+            <option value="interacting and using the product naturally in daily life">กำลังใช้งานสินค้า (Using Product)</option>
+            <option value="smiling warmly and making eye contact with the camera while holding the product">สบตาผู้ชมอย่างจริงใจ (Eye Contact)</option>
           </select>
         </div>
       </div>
 
       <div class="form-row">
         <div class="form-group half">
-          <label for="aspectRatio">สัดส่วนภาพ (Aspect Ratio)</label>
-          <select id="aspectRatio">
-            <option value="portrait">9:16 (Vertical Ad - TikTok/Reels)</option>
-            <option value="landscape">16:9 (Horizontal Ad - YouTube/TV)</option>
+          <label for="voice">โทนของภาพ (Mood & Tone)</label>
+          <select id="voice">
+            <option value="professional, trustworthy, and clean corporate style">Professional (ดูน่าเชื่อถือ)</option>
+            <option value="luxurious, elegant, and sophisticated high-end aesthetic">Luxury (หรูหรามีระดับ)</option>
+            <option value="vibrant, energetic, and youthful lifestyle vibe">Vibrant (สดใส สนุกสนาน)</option>
           </select>
         </div>
         <div class="form-group half">
-          <label for="numClips">จำนวนคลิป (Num of Clips)</label>
-          <input type="number" id="numClips" value="1" min="1" max="4">
+          <label for="cameraAngle">การเคลื่อนไหว (Camera)</label>
+          <select id="cameraAngle">
+            <option value="dynamic tracking shot focusing on the product, cinematic energy">Dynamic (โฉบเฉี่ยวมีพลัง)</option>
+            <option value="smooth slow-motion panning across the product, elegant reveal">Elegant Pan (แพนช้าๆ หรูๆ)</option>
+            <option value="extreme close-up macro shot capturing product texture">Macro Close-up (เจาะรายละเอียด)</option>
+          </select>
         </div>
       </div>
 
-      <div class="form-group">
-        <label for="cameraAngle">มุมกล้องสำหรับโฆษณา (Camera Work)</label>
-        <select id="cameraAngle">
-          <option value="dynamic tracking shot focusing on the product, high commercial energy">Dynamic Tracking (กล้องเคลื่อนตามสินค้า/มีพลัง)</option>
-          <option value="extreme close-up macro shot capturing product texture and fine details">Macro Detail (ซูมเจาะเนื้อสัมผัส/รายละเอียดสินค้า)</option>
-          <option value="smooth slow-motion panning across the product, elegant reveal">Elegant Slow Pan (แพนกล้องช้าๆ เปิดตัวอย่างหรูหรา)</option>
-          <option value="cinematic handheld movement, authentic lifestyle look">Authentic Handheld (เคลื่อนไหวเหมือนถือด้วยมือ/สมจริง)</option>
-          <option value="hero low-angle shot making the product look grand and powerful">Hero Low-Angle (มุมเงย ทำให้สินค้าดูยิ่งใหญ่)</option>
-        </select>
+      <div class="form-row">
+        <div class="form-group half">
+          <label for="aspectRatio">สัดส่วนภาพ</label>
+          <select id="aspectRatio">
+            <option value="portrait">9:16 (แนวตั้ง Ad)</option>
+            <option value="landscape">16:9 (แนวนอน TV)</option>
+          </select>
+        </div>
+        <div class="form-group half">
+          <label for="numClips">จำนวนคลิป</label>
+          <input type="number" id="numClips" value="1" min="1" max="4">
+        </div>
       </div>
 
       <div class="form-group">
