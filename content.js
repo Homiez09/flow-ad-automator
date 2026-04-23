@@ -80,19 +80,44 @@ async function openMenu() {
     return false;
 }
 
-function findElementByAriaControlsIncludes(substring) {
-    const elements = document.querySelectorAll('[aria-controls]');
-    for (let el of elements) {
-        const ariaValue = el.getAttribute('aria-controls');
-        // ใช้ Regex เพื่อเช็คว่ามีคำนี้อยู่ท้ายสุด หรือตามด้วย space (เผื่อมีหลาย class/id)
-        // ป้องกันการจับ PORTRAIT_3_4 ด้วยคำว่า PORTRAIT เพราะ _ ไม่ใช่จุดสิ้นสุด
-        const regex = new RegExp(substring + "(\\s|$)");
-        if (ariaValue.match(regex)) {
-            console.log(`Found match for ${substring}:`, ariaValue);
-            return el;
-        }
+function findElementByAriaControlsExactSuffix(suffix) {
+    // ดึงปุ่มที่มี aria-controls ทั้งหมดมาก่อน
+    const elements = Array.from(document.querySelectorAll('[aria-controls]'));
+    
+    // หาปุ่มที่ลงท้ายด้วย suffix เป๊ะๆ ก่อน
+    let exactMatches = elements.filter(el => {
+        const ariaVal = el.getAttribute('aria-controls');
+        // ต้องลงท้ายด้วย -content-PORTRAIT เป็นต้น (ห้ามมีอะไรต่อ)
+        return ariaVal.endsWith(suffix); 
+    });
+
+    if (exactMatches.length > 0) {
+        console.log(`Found exact suffix match for ${suffix}:`, exactMatches[0].getAttribute('aria-controls'));
+        return exactMatches[0];
     }
-    console.warn(`Could not find element with aria-controls ending with: ${substring}`);
+
+    // ถ้าไม่เจอแบบลงท้ายเป๊ะๆ ลองหาแบบที่มีคำนั้นอยู่ข้างใน 
+    // และตรวจเช็คแบบละเอียด (เช่น ห้ามมี _3_4 ต่อท้ายสำหรับ PORTRAIT)
+    let partialMatches = elements.filter(el => {
+        const ariaVal = el.getAttribute('aria-controls');
+        if (ariaVal.includes(suffix)) {
+             // ถ้า suffix คือ -content-PORTRAIT ห้ามมี _ ต่อท้าย (กัน -content-PORTRAIT_3_4)
+             // ถ้ามี _ ต่อท้ายแปลว่าไม่ใช่ตัวจริง
+             const suffixIndex = ariaVal.indexOf(suffix);
+             const afterSuffix = ariaVal.substring(suffixIndex + suffix.length);
+             if (afterSuffix === '' || !afterSuffix.startsWith('_')) {
+                 return true;
+             }
+        }
+        return false;
+    });
+
+    if (partialMatches.length > 0) {
+         console.log(`Found partial match for ${suffix}:`, partialMatches[0].getAttribute('aria-controls'));
+         return partialMatches[0];
+    }
+
+    console.warn(`Could not find any element for suffix: ${suffix}`);
     return null;
 }
 
@@ -121,15 +146,15 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
     await openMenu();
     
     // เลือกแท็บรูปภาพ
-    const imageTab = findElementByAriaControlsIncludes('-content-IMAGE');
+    const imageTab = findElementByAriaControlsExactSuffix('-content-IMAGE');
     await simulateClick(imageTab);
 
     // เลือกสัดส่วน
-    const portraitBtn = findElementByAriaControlsIncludes('-content-PORTRAIT');
+    const portraitBtn = findElementByAriaControlsExactSuffix('-content-PORTRAIT');
     await simulateClick(portraitBtn);
 
     // เลือก x1 เสมอสำหรับรูป
-    const clip1Btn = findElementByAriaControlsIncludes('-content-1');
+    const clip1Btn = findElementByAriaControlsExactSuffix('-content-1');
     await simulateClick(clip1Btn);
 
     // ปิดเมนู
@@ -238,18 +263,18 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
     await openMenu();
     
     // เลือกแท็บวิดีโอ
-    const videoTab = findElementByAriaControlsIncludes('-content-VIDEO');
+    const videoTab = findElementByAriaControlsExactSuffix('-content-VIDEO');
     await simulateClick(videoTab);
 
     // เลือกสัดส่วนภาพ
     let targetRatioId = settings.aspectRatio === 'landscape' ? '-content-LANDSCAPE' : '-content-PORTRAIT';
-    const ratioBtn = findElementByAriaControlsIncludes(targetRatioId);
+    const ratioBtn = findElementByAriaControlsExactSuffix(targetRatioId);
     // หาแนวนอน/แนวตั้ง ไม่เจอ ให้ลองหาตัวที่คล้ายๆ กัน
     await simulateClick(ratioBtn);
 
     // เลือกจำนวนคลิป
     const targetClipId = `-content-${settings.numClips}`;
-    const clipBtn = findElementByAriaControlsIncludes(targetClipId);
+    const clipBtn = findElementByAriaControlsExactSuffix(targetClipId);
     await simulateClick(clipBtn);
 
     // ปิดเมนู
