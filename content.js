@@ -133,6 +133,11 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
     // ใส่ Prompt รูปและกด Enter
     await pasteTextToSlate(editor, imagePrompt);
     console.log('กด Enter เพื่อสร้างรูป...');
+    
+    // นับจำนวน Tile (รูป/วิดีโอ) ที่มีอยู่ก่อนกดสร้าง
+    const initialTileCount = document.querySelectorAll('div[data-tile-id]').length;
+    console.log('จำนวน Tile ก่อนสร้าง:', initialTileCount);
+
     await pressEnter(editor);
 
     // ==== PHASE 2: WAIT & ANIMATE ====
@@ -147,30 +152,44 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
         console.log(`กำลังรอรูป... (${attempts + 1}/${MAX_ATTEMPTS})`);
         
         const allTiles = document.querySelectorAll('div[data-tile-id]');
-        if (allTiles.length > 0) {
-            // ตรวจสอบอันล่าสุด
-            const latestTile = allTiles[allTiles.length - 1];
-            const tileText = latestTile.textContent || "";
-            
-            // เช็คว่ามีตัวเลข % เช่น "45%" หรือคำว่า "Generating" อยู่ไหม
-            if (tileText.match(/\d+%/)) {
-                console.log('พบตัวเลข % แสดงว่ายังโหลดไม่เสร็จ...');
-                attempts++;
-                continue;
-            }
+        
+        // เช็คว่ามีกล่องผลลัพธ์ "ใหม่" เพิ่มขึ้นมาหรือยัง
+        if (allTiles.length > initialTileCount) {
+            // ดึงเฉพาะกล่องผลลัพธ์ที่เพิ่งสร้างใหม่ (อันที่ต่อจาก initialTileCount)
+            let isAllNewTilesFinished = true;
+            let targetTile = null;
 
-            // ถ้ารูปโหลดเสร็จแล้ว จะมีภาพและปุ่ม 3 จุด
-            const img = latestTile.querySelector('img');
-            const menuWrapper = latestTile.querySelector('.sc-1046f06c-0');
-            
-            if (img && menuWrapper) {
-                // พยายามหาจุดสามจุดข้างใน
-                const threeDotsBtn = menuWrapper.querySelector('div[style*="opacity"]') || menuWrapper.lastElementChild || menuWrapper.firstElementChild;
-                if (threeDotsBtn) {
-                    generatedImageContainer = threeDotsBtn;
+            for (let i = initialTileCount; i < allTiles.length; i++) {
+                const newTile = allTiles[i];
+                const tileText = newTile.textContent || "";
+                
+                // เช็คว่ามีตัวเลข % หรือยังโหลดอยู่
+                if (tileText.match(/\d+%/)) {
+                    console.log('พบตัวเลข % แสดงว่ายังโหลดไม่เสร็จ...');
+                    isAllNewTilesFinished = false;
                     break;
                 }
+
+                // เก็บ Tile แรกของชุดใหม่ไว้สำหรับกด
+                if (!targetTile && newTile.querySelector('img')) {
+                     targetTile = newTile;
+                }
             }
+
+            if (isAllNewTilesFinished && targetTile) {
+                // ถ้ารูปใหม่โหลดเสร็จหมดแล้ว จะมีภาพและปุ่ม 3 จุด
+                const menuWrapper = targetTile.querySelector('.sc-1046f06c-0');
+                if (menuWrapper) {
+                    // พยายามหาจุดสามจุดข้างใน
+                    const threeDotsBtn = menuWrapper.querySelector('div[style*="opacity"]') || menuWrapper.lastElementChild || menuWrapper.firstElementChild;
+                    if (threeDotsBtn) {
+                        generatedImageContainer = threeDotsBtn;
+                        break;
+                    }
+                }
+            }
+        } else {
+             console.log('ยังไม่มีกล่องผลลัพธ์ใหม่โผล่ขึ้นมาในแชท...');
         }
         attempts++;
     }
