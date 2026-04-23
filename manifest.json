@@ -1,0 +1,37 @@
+{
+  "manifest_version": 3,
+  "name": "Google Labs Flow Ad Automator",
+  "version": "1.0",
+  "description": "Automates video ad generation prompts for Google Labs Flow.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "sidePanel"
+  ],
+  "host_permissions": [
+    "*://labs.google/*",
+    "*://*.labs.google/*",
+    "*://labs.google.com/*",
+    "*://*.labs.google.com/*"
+  ],
+  "side_panel": {
+    "default_path": "popup.html"
+  },
+  "action": {
+    "default_title": "Open Flow Ad Automator"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://labs.google/*",
+        "*://*.labs.google/*",
+        "*://labs.google.com/*",
+        "*://*.labs.google.com/*"
+      ],
+      "js": ["content.js"]
+    }
+  ]
+}

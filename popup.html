@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Flow Ad Automator</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <h2>เครื่องมือสร้างโฆษณาอัตโนมัติ</h2>
+    <form id="adForm">
+
+      <div class="form-group">
+        <label for="productName">ชื่อสินค้า</label>
+        <input type="text" id="productName" placeholder="เช่น Speedster X" required>
+      </div>
+
+      <div class="form-group">
+        <label for="style">สไตล์ภาพ (Style)</label>
+        <select id="style">
+          <option value="highly cinematic, blockbuster commercial style">Cinematic (ภาพยนตร์/โฆษณาระดับไฮเอนด์)</option>
+          <option value="ultra-realistic, lifelike photography">Photorealistic (สมจริงเหมือนถ่ายภาพ)</option>
+          <option value="high-quality 3D CGI animation">3D Animation (แอนิเมชัน 3 มิติ)</option>
+          <option value="clean, modern, minimalist studio lighting">Minimalist (เรียบหรู/สตูดิโอ)</option>
+          <option value="stop motion animation style">Stop Motion (สต็อปโมชัน)</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group half">
+          <label for="modelGender">นางแบบ/นายแบบ</label>
+          <select id="modelGender">
+            <option value="none">ไม่มี (เน้นแค่สินค้า)</option>
+            <option value="handsome male">นายแบบ (ชาย)</option>
+            <option value="beautiful female">นางแบบ (หญิง)</option>
+          </select>
+        </div>
+        <div class="form-group half">
+          <label for="voice">อารมณ์/โทนของภาพ</label>
+          <select id="voice">
+            <option value="neutral and professional">ปกติ (Professional)</option>
+            <option value="dramatic and moody">ดุดัน/น่าค้นหา (Dramatic)</option>
+            <option value="bright, energetic, and joyful">สนุกสนาน/ร่าเริง (Energetic)</option>
+            <option value="soft, calm, and elegant">นุ่มนวล/หรูหรา (Elegant)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="cameraAngle">มุมกล้องและการเคลื่อนไหว (Camera)</label>
+        <select id="cameraAngle">
+          <option value="dynamic tracking shot, varied angles">Dynamic (เคลื่อนไหวอิสระ/หลากหลาย)</option>
+          <option value="extreme close-up, macro shot capturing details">Close-up (ซูมเจาะรายละเอียด)</option>
+          <option value="epic wide establishing shot">Wide Shot (มุมกว้าง/เห็นบรรยากาศ)</option>
+          <option value="smooth slow panning shot">Panning (แพนกล้องช้าๆ)</option>
+          <option value="aerial drone shot looking down">Drone / Aerial (มุมสูงจากโดรน)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="script">เรื่องราว / คอนเซปต์ (Script)</label>
+        <textarea id="script" rows="3" placeholder="อธิบายเรื่องราวหรือสิ่งที่อยากให้เกิดขึ้นในวิดีโอ (ภาษาไทยหรืออังกฤษก็ได้)"></textarea>
+      </div>
+
+      <button type="submit" id="generateBtn">สร้างวิดีโอโฆษณา</button>
+    </form>
+    <div id="status"></div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
