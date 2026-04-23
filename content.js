@@ -49,10 +49,24 @@ async function pressEnter(editor) {
 async function openMenu() {
     const allPopupButtons = document.querySelectorAll(SELECTORS.settingsButton);
     if (allPopupButtons.length > 0) {
-      const btn = allPopupButtons[allPopupButtons.length - 1];
-      btn.click();
-      await delay(1200); // รอเมนูเด้ง
-      return true;
+        let settingsBtn = null;
+        // ไล่หาจากหลังมาหน้า เพื่อหาปุ่มที่น่าจะเป็นปุ่มตั้งค่าวิดีโอ/รูปภาพ
+        for (let i = allPopupButtons.length - 1; i >= 0; i--) {
+            const btn = allPopupButtons[i];
+            const text = btn.textContent || "";
+            // ปุ่มนี้มักจะมีคำว่า รูปภาพ, วิดีโอ หรือมีไอคอนครอบ
+            if (text.includes('วิดีโอ') || text.includes('รูปภาพ') || btn.querySelector('i.google-symbols')) {
+                settingsBtn = btn;
+                break;
+            }
+        }
+        
+        // ถ้าหาไม่เจอ ให้ใช้ปุ่มที่มี aria-haspopup="menu" อันสุดท้ายแทน
+        if (!settingsBtn) settingsBtn = allPopupButtons[allPopupButtons.length - 1];
+
+        settingsBtn.click();
+        await delay(1200); // รอเมนูเด้ง
+        return true;
     }
     return false;
 }
@@ -83,8 +97,7 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
     const imageTab = findElementByAriaControlsIncludes('-content-IMAGE');
     if (imageTab) { imageTab.click(); await delay(500); }
 
-    // เลือกสัดส่วน (ตอนสร้างรูป ใช้ค่า default คือ 1:1 แต่นี่ปรับตามที่คุณขอคือตาม -content-1)
-    // แต่จริงๆ สัดส่วนควรใช้ของ PORTRAIT
+    // เลือกสัดส่วน
     const portraitBtn = findElementByAriaControlsIncludes('-content-PORTRAIT');
     if (portraitBtn) { portraitBtn.click(); await delay(400); }
 
@@ -112,22 +125,30 @@ async function runCompleteAutomation(imagePrompt, videoPrompt, settings) {
         await delay(3000);
         console.log(`กำลังรอรูป... (${attempts + 1}/${MAX_ATTEMPTS})`);
         
-        // หากล่องผลลัพธ์ใหม่ล่าสุด (เดาว่ามันจะโผล่มาเป็น container ใหญ่ๆ)
-        // ใช้ class .sc-5bf38169-0 หรือเช็คว่ามีรูปที่โหลดเสร็จ
-        const resultGrids = document.querySelectorAll('div[data-tile-id]');
-        
-        // ตรวจสอบว่ามีกล่องผลลัพธ์ใหม่โผล่มา (เช็คว่ามีรูปภาพที่โหลด src มาใหม่)
-        // เนื่องจากหา class เจาะจงยาก เราจะเช็คว่ามีกล่อง 3-dots โผล่มาในแชทล่าสุดไหม
-        const all3DotMenus = document.querySelectorAll('div.sc-1046f06c-3, div.sc-1046f06c-0 > div[style*="opacity"]');
-        if (all3DotMenus.length > 0) {
-            // สมมติว่าอันสุดท้ายคืออันล่าสุดที่เพิ่งสร้างเสร็จ
-            const latestMenuContainer = all3DotMenus[all3DotMenus.length - 1];
+        const allTiles = document.querySelectorAll('div[data-tile-id]');
+        if (allTiles.length > 0) {
+            // ตรวจสอบอันล่าสุด
+            const latestTile = allTiles[allTiles.length - 1];
+            const tileText = latestTile.textContent || "";
             
-            // ตรวจสอบว่ามันเป็นของรูปภาพ (ไม่ใช่ของวิดีโอเก่า)
-            const parentTile = latestMenuContainer.closest('[data-tile-id]');
-            if (parentTile && parentTile.querySelector('img')) {
-                 generatedImageContainer = latestMenuContainer;
-                 break;
+            // เช็คว่ามีตัวเลข % เช่น "45%" หรือคำว่า "Generating" อยู่ไหม
+            if (tileText.match(/\d+%/)) {
+                console.log('พบตัวเลข % แสดงว่ายังโหลดไม่เสร็จ...');
+                attempts++;
+                continue;
+            }
+
+            // ถ้ารูปโหลดเสร็จแล้ว จะมีภาพและปุ่ม 3 จุด
+            const img = latestTile.querySelector('img');
+            const menuWrapper = latestTile.querySelector('.sc-1046f06c-0');
+            
+            if (img && menuWrapper) {
+                // พยายามหาจุดสามจุดข้างใน
+                const threeDotsBtn = menuWrapper.querySelector('div[style*="opacity"]') || menuWrapper.lastElementChild || menuWrapper.firstElementChild;
+                if (threeDotsBtn) {
+                    generatedImageContainer = threeDotsBtn;
+                    break;
+                }
             }
         }
         attempts++;
