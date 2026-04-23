@@ -28,9 +28,9 @@ document.addEventListener('DOMContentLoaded', () => {
     ];
 
     if (formData.modelGender === 'custom character') {
-      imagePromptParts.push(`The scene features the character provided in the reference image interacting with the product naturally, enhancing the premium feel.`);
+      imagePromptParts.push(`The scene features the character provided in the reference image holding and presenting the product naturally, making it the center of attention and enhancing the premium feel.`);
     } else if (formData.modelGender !== 'none') {
-      imagePromptParts.push(`The scene features a ${formData.modelGender} interacting with the product naturally, enhancing the premium feel.`);
+      imagePromptParts.push(`The scene features a ${formData.modelGender} holding and presenting the product naturally, making it the center of attention and enhancing the premium feel.`);
     }
 
     if (formData.script.trim() !== '') {
