@@ -83,7 +83,10 @@ async function openMenu() {
 function findElementByAriaControlsIncludes(substring) {
     const elements = document.querySelectorAll('[aria-controls]');
     for (let el of elements) {
-        if (el.getAttribute('aria-controls').includes(substring)) {
+        const ariaValue = el.getAttribute('aria-controls');
+        // ใช้การเช็คว่า "ลงท้ายด้วย" substring เพื่อป้องกันการจับ PORTRAIT_3_4 แทน PORTRAIT เฉยๆ
+        // หรือเช็คว่ามี substring อยู่เดี่ยวๆ (เช่น -content-PORTRAIT ไม่มีอะไรต่อท้าย)
+        if (ariaValue === substring || ariaValue.endsWith(substring)) {
             return el;
         }
     }
