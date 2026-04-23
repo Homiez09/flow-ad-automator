@@ -8,6 +8,11 @@ const SELECTORS = {
 };
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (request.action === 'ping') {
+     sendResponse({ success: true, message: 'pong' });
+     return true;
+  }
+  
   if (request.action === 'generateBoth') {
     console.log(`Flow Ad Automator: ได้รับคำสั่งเริ่มต้น Automation`, request);
     runCompleteAutomation(request.imagePrompt, request.videoPrompt, request.settings)

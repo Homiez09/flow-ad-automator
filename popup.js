@@ -79,23 +79,51 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
       const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
       if (tab && tab.url && tab.url.includes('labs.google')) {
-        chrome.tabs.sendMessage(tab.id, messagePayload, (response) => {
-          if (chrome.runtime.lastError) {
-            statusDiv.textContent = 'Error: Make sure you are on the Google Labs Flow page and refresh it.';
-            statusDiv.className = 'error';
-          } else if (response && response.success) {
-            statusDiv.textContent = 'Successfully sent to Flow!';
-          } else {
-            statusDiv.textContent = 'Failed to inject. See console.';
-            statusDiv.className = 'error';
-          }
+        
+        // ฟังก์ชันช่วยส่งข้อความ
+        const sendMessage = () => {
+          chrome.tabs.sendMessage(tab.id, messagePayload, (response) => {
+            if (chrome.runtime.lastError) {
+              statusDiv.textContent = 'Error: ไม่สามารถเชื่อมต่อกับหน้าเว็บได้ กรุณารีเฟรชหน้าเว็บอีกครั้ง';
+              statusDiv.className = 'error';
+              console.error(chrome.runtime.lastError);
+            } else if (response && response.success) {
+              statusDiv.textContent = 'ส่งคำสั่งไปยัง Flow สำเร็จ!';
+            } else {
+              statusDiv.textContent = 'เกิดข้อผิดพลาดในการทำงาน ดูรายละเอียดใน Console';
+              statusDiv.className = 'error';
+            }
+          });
+        };
+
+        // ตรวจสอบว่า Content Script ทำงานอยู่หรือไม่ ถ้าไม่ ให้ Inject เข้าไปใหม่เลย (ไม่ต้องให้ผู้ใช้กด F5)
+        chrome.tabs.sendMessage(tab.id, { action: "ping" }, (response) => {
+           if (chrome.runtime.lastError) {
+               console.log("Content script not found. Injecting dynamically...");
+               chrome.scripting.executeScript({
+                   target: { tabId: tab.id },
+                   files: ['content.js']
+               }, () => {
+                   if (chrome.runtime.lastError) {
+                       statusDiv.textContent = 'Error: ไม่สามารถ Inject สคริปต์ได้';
+                       statusDiv.className = 'error';
+                   } else {
+                       // รอแปบนึงให้สคริปต์รันเสร็จแล้วค่อยส่งคำสั่ง
+                       setTimeout(sendMessage, 500);
+                   }
+               });
+           } else {
+               // มี Content script อยู่แล้ว ส่งคำสั่งได้เลย
+               sendMessage();
+           }
         });
+
       } else {
-        statusDiv.textContent = 'Please navigate to Google Labs Flow first.';
+        statusDiv.textContent = 'กรุณาเปิดหน้าเว็บ Google Labs Flow ก่อนใช้งาน';
         statusDiv.className = 'error';
       }
     } catch (err) {
-      statusDiv.textContent = 'An error occurred.';
+      statusDiv.textContent = 'เกิดข้อผิดพลาดในระบบ';
       statusDiv.className = 'error';
       console.error(err);
     }
